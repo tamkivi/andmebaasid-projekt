@@ -15,13 +15,26 @@ Määra psql-i muutujad `apex_kasutaja`, `apex_parool`, `testandmete_host`,
 skripte ja käsuajalugu. Kohalikus katses määra alati JSON-allika kohalik
 aadress, andmebaasi nimi ja port.
 
-Paigaldus loob skeemiobjektid, laadib andmed, kogub statistika ja seab õigused.
+Paigaldus loob skeemiobjektid koos baastabelite ja veergude kommentaaridega,
+laadib andmed, kogub statistika ja seab õigused.
 Õiguste skript loob serveriülesed rollid `epood_rakendus` ning
 `t253787_epood_kaubahaldur`. Enne käivitamist kontrolli, et kumbagi rollinime
 veel ei kasutata. Olemasoleva skeemi uuendamiseks kasuta vastavaid
 migratsiooniskripte.
 Ühe andmebaasi varukoopia ei loo taastamisel serveriüleseid rolle.
 Õigusi sisaldava varukoopia jaoks loo vajalikud rollid enne taastamist.
+Kui taastad varukoopia teise nimega juba loodud andmebaasi, kontrolli
+sihtandmebaasi CONNECT- ja TEMP-õigusi ning taasta vajaduse korral
+lähteandmebaasi andmebaasitaseme õigused.
+
+## Olemasoleva paigalduse täiendamine
+
+Kui `public.riik` on juba olemas, jätab [run_u5.sql](../sql/run_u5.sql)
+tabelite loomise vahele. Olemasolevas skeemis käivita
+[01_tables_draft.sql](../sql/01_tables_draft.sql) lõpust ainult
+`COMMENT ON TABLE` ja `COMMENT ON COLUMN` laused projekti omanikuna ühes
+tehingus. Trigerifunktsioonide värskendamiseks käivita
+[08_trigerid.sql](../sql/08_trigerid.sql) eraldi.
 
 ## Eraldi kontroll ja eemaldamine
 
