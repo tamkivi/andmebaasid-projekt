@@ -236,7 +236,6 @@ BEGIN
             CONSTRAINT=TG_TABLE_NAME || '_reg_andmed',
             COLUMN=CASE WHEN OLD.registreerija_id IS DISTINCT FROM NEW.registreerija_id
                 THEN 'registreerija_id' ELSE 'reg_aeg' END;
-    RETURN NEW;
 END;
 $keha$;
 COMMENT ON FUNCTION public.f_trig_kaup_reg_andmed() IS 'Keelab kauba registreerija või registreerimisaja tegeliku muutmise. Endise väärtuse tagasikirjutamine on lubatud.';
@@ -313,7 +312,6 @@ BEGIN
             DETAIL=format('Tabel %I.%I, toiming %s.',TG_TABLE_SCHEMA,TG_TABLE_NAME,TG_OP),
             HINT='Kasuta DELETE-lauset, mis kontrollib iga kauba seisundit.', SCHEMA=TG_TABLE_SCHEMA, TABLE=TG_TABLE_NAME,
             CONSTRAINT=TG_TABLE_NAME || '_truncate';
-    RETURN NULL;
 END;
 $keha$;
 COMMENT ON FUNCTION public.f_trig_keela_truncate() IS 'Keelab kaupade ja nende lisaandmete TRUNCATE-toimingu, mis jätaks reataseme kustutamiskontrollid vahele. Kustutamiseks tuleb kasutada DELETE-lauset.';

@@ -378,4 +378,170 @@ CREATE TABLE kauba_kategooria_omamine (
         REFERENCES kauba_kategooria (kauba_kategooria_id) ON DELETE NO ACTION ON UPDATE NO ACTION
 );
 
+
+-- Baastabelite ja veergude kommentaarid
+COMMENT ON TABLE public.riik IS 'Riikide klassifikaator.';
+COMMENT ON COLUMN public.riik.riik_id IS 'Riigi tehniline tunnus.';
+COMMENT ON COLUMN public.riik.kood IS 'Riigi kolmetäheline ISO 3166-1 kood.';
+COMMENT ON COLUMN public.riik.nimetus IS 'Riigi nimetus.';
+COMMENT ON COLUMN public.riik.on_aktiivne IS 'Näitab, kas riigi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.isiku_seisundi_liik IS 'Isiku seisundite klassifikaator.';
+COMMENT ON COLUMN public.isiku_seisundi_liik.isiku_seisundi_liik_id IS 'Isiku seisundiliigi tehniline tunnus.';
+COMMENT ON COLUMN public.isiku_seisundi_liik.kood IS 'Isiku seisundi kood.';
+COMMENT ON COLUMN public.isiku_seisundi_liik.nimetus IS 'Isiku seisundiliigi nimetus.';
+COMMENT ON COLUMN public.isiku_seisundi_liik.on_aktiivne IS 'Näitab, kas isiku seisundiliigi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.tootaja_seisundi_liik IS 'Töötaja seisundite klassifikaator.';
+COMMENT ON COLUMN public.tootaja_seisundi_liik.tootaja_seisundi_liik_id IS 'Töötaja seisundiliigi tehniline tunnus.';
+COMMENT ON COLUMN public.tootaja_seisundi_liik.kood IS 'Töötaja seisundi kood.';
+COMMENT ON COLUMN public.tootaja_seisundi_liik.nimetus IS 'Töötaja seisundiliigi nimetus.';
+COMMENT ON COLUMN public.tootaja_seisundi_liik.on_aktiivne IS 'Näitab, kas töötaja seisundiliigi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.kliendi_seisundi_liik IS 'Kliendi seisundite klassifikaator.';
+COMMENT ON COLUMN public.kliendi_seisundi_liik.kliendi_seisundi_liik_id IS 'Kliendi seisundiliigi tehniline tunnus.';
+COMMENT ON COLUMN public.kliendi_seisundi_liik.kood IS 'Kliendi seisundi kood.';
+COMMENT ON COLUMN public.kliendi_seisundi_liik.nimetus IS 'Kliendi seisundiliigi nimetus.';
+COMMENT ON COLUMN public.kliendi_seisundi_liik.on_aktiivne IS 'Näitab, kas kliendi seisundiliigi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.tootaja_roll IS 'Töötajate rollide klassifikaator.';
+COMMENT ON COLUMN public.tootaja_roll.tootaja_roll_id IS 'Rolli tehniline tunnus.';
+COMMENT ON COLUMN public.tootaja_roll.kood IS 'Töötaja rolli kood.';
+COMMENT ON COLUMN public.tootaja_roll.nimetus IS 'Rolli nimetus.';
+COMMENT ON COLUMN public.tootaja_roll.on_aktiivne IS 'Näitab, kas rolli klassifikaatorikirje on kasutusel.';
+COMMENT ON COLUMN public.tootaja_roll.kirjeldus IS 'Rolli ülesannete lühikirjeldus.';
+
+COMMENT ON TABLE public.kauba_seisundi_liik IS 'Kauba elutsükli seisundite klassifikaator.';
+COMMENT ON COLUMN public.kauba_seisundi_liik.kauba_seisundi_liik_id IS 'Kauba seisundiliigi tehniline tunnus.';
+COMMENT ON COLUMN public.kauba_seisundi_liik.kood IS 'Kauba seisundi sisuline kood vahemikus 1–4.';
+COMMENT ON COLUMN public.kauba_seisundi_liik.nimetus IS 'Kauba seisundiliigi nimetus.';
+COMMENT ON COLUMN public.kauba_seisundi_liik.on_aktiivne IS 'Näitab, kas kauba seisundiliigi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.brand IS 'Kaupade brändide klassifikaator.';
+COMMENT ON COLUMN public.brand.brand_id IS 'Brändi tehniline tunnus.';
+COMMENT ON COLUMN public.brand.kood IS 'Brändi kood.';
+COMMENT ON COLUMN public.brand.nimetus IS 'Brändi nimetus.';
+COMMENT ON COLUMN public.brand.on_aktiivne IS 'Näitab, kas brändi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.diagonaal IS 'Nutitelefonide ekraanidiagonaalide klassifikaator.';
+COMMENT ON COLUMN public.diagonaal.diagonaal_id IS 'Ekraanidiagonaali tehniline tunnus.';
+COMMENT ON COLUMN public.diagonaal.kood IS 'Ekraani diagonaal tollides.';
+COMMENT ON COLUMN public.diagonaal.nimetus IS 'Ekraanidiagonaali nimetus.';
+COMMENT ON COLUMN public.diagonaal.on_aktiivne IS 'Näitab, kas ekraanidiagonaali klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.ekraani_resolutsioon IS 'Nutitelefonide ekraani eraldusvõimete klassifikaator.';
+COMMENT ON COLUMN public.ekraani_resolutsioon.ekraani_resolutsioon_id IS 'Ekraani eraldusvõime tehniline tunnus.';
+COMMENT ON COLUMN public.ekraani_resolutsioon.kood IS 'Ekraani eraldusvõime kood.';
+COMMENT ON COLUMN public.ekraani_resolutsioon.nimetus IS 'Ekraani eraldusvõime nimetus.';
+COMMENT ON COLUMN public.ekraani_resolutsioon.horisontaalne IS 'Pikslite arv ekraani rõhtsuunas.';
+COMMENT ON COLUMN public.ekraani_resolutsioon.vertikaalne IS 'Pikslite arv ekraani püstsuunas.';
+COMMENT ON COLUMN public.ekraani_resolutsioon.on_aktiivne IS 'Näitab, kas ekraani eraldusvõime klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.kaamera IS 'Nutitelefonide kaamerate eraldusvõimete klassifikaator.';
+COMMENT ON COLUMN public.kaamera.kaamera_id IS 'Kaamera eraldusvõime tehniline tunnus.';
+COMMENT ON COLUMN public.kaamera.kood IS 'Kaamera eraldusvõime megapikslites.';
+COMMENT ON COLUMN public.kaamera.nimetus IS 'Kaamera eraldusvõime nimetus.';
+COMMENT ON COLUMN public.kaamera.on_aktiivne IS 'Näitab, kas kaamera eraldusvõime klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.protsessor IS 'Nutitelefonide protsessorite klassifikaator.';
+COMMENT ON COLUMN public.protsessor.protsessor_id IS 'Protsessori tehniline tunnus.';
+COMMENT ON COLUMN public.protsessor.kood IS 'Protsessori mudeli kood.';
+COMMENT ON COLUMN public.protsessor.nimetus IS 'Protsessori nimetus.';
+COMMENT ON COLUMN public.protsessor.on_aktiivne IS 'Näitab, kas protsessori klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.sisemalu IS 'Nutitelefonide sisemälu mahtude klassifikaator.';
+COMMENT ON COLUMN public.sisemalu.sisemalu_id IS 'Sisemälu mahu tehniline tunnus.';
+COMMENT ON COLUMN public.sisemalu.kood IS 'Sisemälu maht gigabaitides.';
+COMMENT ON COLUMN public.sisemalu.nimetus IS 'Sisemälu mahu nimetus.';
+COMMENT ON COLUMN public.sisemalu.on_aktiivne IS 'Näitab, kas sisemälu mahu klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.varv IS 'Kaubavariantide värvide klassifikaator.';
+COMMENT ON COLUMN public.varv.varv_id IS 'Värvi tehniline tunnus.';
+COMMENT ON COLUMN public.varv.kood IS 'Kaubavariandi värvi kood.';
+COMMENT ON COLUMN public.varv.nimetus IS 'Värvi nimetus.';
+COMMENT ON COLUMN public.varv.on_aktiivne IS 'Näitab, kas värvi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.kauba_kategooria_tyyp IS 'Kaubakategooriate tüüpide klassifikaator.';
+COMMENT ON COLUMN public.kauba_kategooria_tyyp.kauba_kategooria_tyyp_id IS 'Kategooriatüübi tehniline tunnus.';
+COMMENT ON COLUMN public.kauba_kategooria_tyyp.kood IS 'Kategooriatüübi kood.';
+COMMENT ON COLUMN public.kauba_kategooria_tyyp.nimetus IS 'Kategooriatüübi nimetus.';
+COMMENT ON COLUMN public.kauba_kategooria_tyyp.on_aktiivne IS 'Näitab, kas kategooriatüübi klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.kauba_kategooria IS 'Kaupade liigitamiseks kasutatavad kategooriad.';
+COMMENT ON COLUMN public.kauba_kategooria.kauba_kategooria_id IS 'Kategooria tehniline tunnus.';
+COMMENT ON COLUMN public.kauba_kategooria.kood IS 'Kaubakategooria kood.';
+COMMENT ON COLUMN public.kauba_kategooria.nimetus IS 'Kategooria nimetus.';
+COMMENT ON COLUMN public.kauba_kategooria.kauba_kategooria_tyyp_id IS 'Kategooria liigitamisel kasutatav tüüp.';
+COMMENT ON COLUMN public.kauba_kategooria.on_aktiivne IS 'Näitab, kas kategooria klassifikaatorikirje on kasutusel.';
+
+COMMENT ON TABLE public.isik IS 'Kaupade allsüsteemiga seotud isikute põhiandmed.';
+COMMENT ON COLUMN public.isik.isik_id IS 'Isiku tehniline tunnus.';
+COMMENT ON COLUMN public.isik.isikukood IS 'Isiku tunnus selle välja andnud riigis.';
+COMMENT ON COLUMN public.isik.e_meil IS 'Isiku e-posti aadress, mida kasutatakse ka sisselogimisel.';
+COMMENT ON COLUMN public.isik.riik_id IS 'Isikukoodi välja andnud riik.';
+COMMENT ON COLUMN public.isik.isiku_seisundi_liik_id IS 'Isiku seisund (elus või surnud).';
+COMMENT ON COLUMN public.isik.synni_kp IS 'Isiku sünnikuupäev.';
+COMMENT ON COLUMN public.isik.reg_aeg IS 'Isikukirje registreerimise aeg.';
+COMMENT ON COLUMN public.isik.viimase_muutm_aeg IS 'Isikukirje viimase muutmise aeg.';
+COMMENT ON COLUMN public.isik.eesnimi IS 'Isiku eesnimi, kui see on teada.';
+COMMENT ON COLUMN public.isik.perenimi IS 'Isiku perekonnanimi, kui see on teada.';
+COMMENT ON COLUMN public.isik.elukoht IS 'Isiku elukoha aadress, kui see on teada.';
+
+COMMENT ON TABLE public.kasutajakonto IS 'Isikute sisselogimiseks kasutatavad kontod.';
+COMMENT ON COLUMN public.kasutajakonto.isik_id IS 'Isik, kellele konto kuulub.';
+COMMENT ON COLUMN public.kasutajakonto.parool IS 'Konto parooli soolatud bcrypt-räsi.';
+COMMENT ON COLUMN public.kasutajakonto.on_aktiivne IS 'Näitab, kas konto on aktiivne.';
+
+COMMENT ON TABLE public.tootaja IS 'E-poe töötajate seos isiku, tööseisundi ja mentoriga.';
+COMMENT ON COLUMN public.tootaja.tootaja_id IS 'Töötaja tehniline tunnus.';
+COMMENT ON COLUMN public.tootaja.isik_id IS 'Töötajale vastav isikukirje.';
+COMMENT ON COLUMN public.tootaja.tootaja_seisundi_liik_id IS 'Töötaja praegune tööseisund.';
+COMMENT ON COLUMN public.tootaja.mentor_id IS 'Töötajat juhendav teine töötaja, kui mentor on määratud.';
+
+COMMENT ON TABLE public.tootaja_rolli_omamine IS 'Töötajale antud roll ja selle kehtivusaeg.';
+COMMENT ON COLUMN public.tootaja_rolli_omamine.tootaja_rolli_omamine_id IS 'Rollimäärangu tehniline tunnus.';
+COMMENT ON COLUMN public.tootaja_rolli_omamine.tootaja_id IS 'Töötaja, kellele roll on määratud.';
+COMMENT ON COLUMN public.tootaja_rolli_omamine.tootaja_roll_id IS 'Töötajale määratud roll.';
+COMMENT ON COLUMN public.tootaja_rolli_omamine.alguse_aeg IS 'Aeg, millest alates rollimäärang kehtib.';
+COMMENT ON COLUMN public.tootaja_rolli_omamine.lopu_aeg IS 'Rollimäärangu lõppemise aeg. Väärtus infinity tähistab avatud lõppu.';
+
+COMMENT ON TABLE public.klient IS 'E-poe klientide seisund ja suhtlusnõusolek.';
+COMMENT ON COLUMN public.klient.isik_id IS 'Kliendile vastav isikukirje.';
+COMMENT ON COLUMN public.klient.kliendi_seisundi_liik_id IS 'Kliendi praegune seisund.';
+COMMENT ON COLUMN public.klient.on_nous_tylitamisega IS 'Näitab, kas klient on nõus e-poe pöördumistega.';
+
+COMMENT ON TABLE public.kaup IS 'E-poe kaupade põhiandmed, seisund ning registreerimise ja viimase muutmise andmed.';
+COMMENT ON COLUMN public.kaup.kaup_id IS 'Kauba tehniline tunnus.';
+COMMENT ON COLUMN public.kaup.kauba_kood IS 'Kauba unikaalne sisuline tunnus.';
+COMMENT ON COLUMN public.kaup.nimetus IS 'Kauba kuvatav nimetus.';
+COMMENT ON COLUMN public.kaup.kauba_seisundi_liik_id IS 'Kauba praegune elutsükli seisund.';
+COMMENT ON COLUMN public.kaup.brand_id IS 'Kauba bränd.';
+COMMENT ON COLUMN public.kaup.registreerija_id IS 'Kauba registreerinud töötaja.';
+COMMENT ON COLUMN public.kaup.viimase_muutja_id IS 'Kaupa viimati muutnud töötaja.';
+COMMENT ON COLUMN public.kaup.hind IS 'Kauba hind eurodes.';
+COMMENT ON COLUMN public.kaup.kirjeldus IS 'Kauba omaduste kirjeldus.';
+COMMENT ON COLUMN public.kaup.reg_aeg IS 'Kauba registreerimise aeg.';
+COMMENT ON COLUMN public.kaup.viimase_muutm_aeg IS 'Kauba viimase muudatuse aeg.';
+COMMENT ON COLUMN public.kaup.pildi_aadress IS 'Kauba pildi aadress. Üle 1000 euro maksval kaubal on pilt kohustuslik.';
+
+COMMENT ON TABLE public.nutitelefon IS 'Nutitelefonina registreeritud kauba tehnilised andmed.';
+COMMENT ON COLUMN public.nutitelefon.kaup_id IS 'Kaup, mille kohta tehnilised andmed käivad.';
+COMMENT ON COLUMN public.nutitelefon.eesmine_kaamera_id IS 'Esikaamera eraldusvõime.';
+COMMENT ON COLUMN public.nutitelefon.tagumine_kaamera_id IS 'Tagakaamera eraldusvõime.';
+COMMENT ON COLUMN public.nutitelefon.sisemalu_id IS 'Sisemälu maht.';
+COMMENT ON COLUMN public.nutitelefon.diagonaal_id IS 'Ekraani diagonaal.';
+COMMENT ON COLUMN public.nutitelefon.protsessor_id IS 'Telefoni protsessor.';
+COMMENT ON COLUMN public.nutitelefon.ekraani_resolutsioon_id IS 'Ekraani eraldusvõime.';
+COMMENT ON COLUMN public.nutitelefon.on_sormejalelugeja IS 'Näitab, kas telefonil on sõrmejäljelugeja.';
+COMMENT ON COLUMN public.nutitelefon.on_veekindel IS 'Näitab, kas telefon on veekindel.';
+
+COMMENT ON TABLE public.kauba_variant IS 'Kauba saadaolevad värvivariandid.';
+COMMENT ON COLUMN public.kauba_variant.kauba_variant_id IS 'Värvivariandi tehniline tunnus.';
+COMMENT ON COLUMN public.kauba_variant.kaup_id IS 'Kaup, millel on see värvivariant.';
+COMMENT ON COLUMN public.kauba_variant.varv_id IS 'Kaubavariandi värv.';
+
+COMMENT ON TABLE public.kauba_kategooria_omamine IS 'Kauba ja sellele määratud kategooria seos.';
+COMMENT ON COLUMN public.kauba_kategooria_omamine.kaup_id IS 'Kategooriasse liigitatud kaup.';
+COMMENT ON COLUMN public.kauba_kategooria_omamine.kauba_kategooria_id IS 'Kaubale määratud kategooria.';
+
 COMMIT;
