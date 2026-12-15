@@ -68,7 +68,7 @@ Vormi eeltäites esitan salvestatud FALSE-i NULL-ina, sest avalik pgApexi kood
 märgib iga mittetühja eeltäitega märkeruudu valituks, ka FALSE-i korral.
 Salvestatud TRUE jääb TRUE-ks. Valimata ruudu taastab vormifunktsioon FALSE-iks.
 Need on sisendi ja esituse kohandused; Ü8 funktsiooni tähendus ei muutu.
-Funktsioonid on SQL-keeles, `SECURITY INVOKER`, otsinguteega `public, pg_temp`.
+Funktsioonid on SQL-keeles, `SECURITY DEFINER`, otsinguteega `public, pg_temp`.
 PUBLIC-i käivitusõigus eemaldatakse loomisega samas tehingus.
 
 ## Paigaldamine projekti andmebaasi

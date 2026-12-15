@@ -152,7 +152,7 @@ BEGIN
     IF (SELECT count(*) FROM pg_proc AS p JOIN pg_language AS l ON l.oid=p.prolang
         WHERE p.pronamespace='public'::regnamespace AND p.proname IN (
             'f_registreeri_nutitelefon_vormist','f_muuda_kaup_vormist')
-        AND l.lanname='sql' AND p.prosqlbody IS NOT NULL AND NOT p.prosecdef
+        AND l.lanname='sql' AND p.prosqlbody IS NOT NULL AND p.prosecdef
         AND p.proconfig @> ARRAY['search_path=public, pg_temp']
         AND obj_description(p.oid,'pg_proc') IS NOT NULL)<>2 THEN
         RAISE EXCEPTION 'Vormifunktsioonide omadused on puudulikud';

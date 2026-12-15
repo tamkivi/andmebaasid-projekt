@@ -277,7 +277,7 @@ CREATE OR REPLACE FUNCTION public.f_registreeri_nutitelefon_vormist(
     p_protsessori_kood protsessor.kood%TYPE,
     p_ekraani_resolutsiooni_kood ekraani_resolutsioon.kood%TYPE)
 RETURNS public.kaup.kauba_kood%TYPE
-LANGUAGE SQL VOLATILE SECURITY INVOKER
+LANGUAGE SQL VOLATILE SECURITY DEFINER
 SET search_path = public, pg_temp
 BEGIN ATOMIC
 SELECT public.f_registreeri_nutitelefon(
@@ -324,7 +324,7 @@ CREATE OR REPLACE FUNCTION public.f_muuda_kaup_vormist(
     p_protsessori_kood protsessor.kood%TYPE,
     p_ekraani_resolutsiooni_kood ekraani_resolutsioon.kood%TYPE)
 RETURNS public.kaup.kauba_kood%TYPE
-LANGUAGE SQL VOLATILE SECURITY INVOKER
+LANGUAGE SQL VOLATILE SECURITY DEFINER
 SET search_path = public, pg_temp
 BEGIN ATOMIC
 SELECT public.f_muuda_kaup(

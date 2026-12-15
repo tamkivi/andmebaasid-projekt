@@ -11,8 +11,8 @@ ma ei muutnud. Kooliserveris ja pgApexis on allpool loetletud sammud veel tegema
 Rakendus loeb vaateid ja muudab andmeid funktsioonidega. Baastabelite ega
 IDENTITY-generaatorite õigusi ühenduskasutajal pole. Vaated kasutavad omaniku
 õigusi ning andmemuudatuse funktsioonid on SECURITY DEFINER kindla otsinguteega
-`public, pg_temp`. Kaks vormifunktsiooni on SECURITY INVOKER, mistõttu säilitasin
-ka nende kutsutavate registreerimis- ja muutmisfunktsioonide käivitusõiguse.
+`public, pg_temp`. Sama otsingutee ja SECURITY DEFINER kehtivad ka mõlemale
+vormifunktsioonile. Rakendusel on käivitusõigus ka nende alusfunktsioonidele.
 
 | Objektid | Otsus | Põhjus |
 |---|---|---|
