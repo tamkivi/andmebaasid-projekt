@@ -62,7 +62,7 @@ RETURNS void LANGUAGE plpgsql AS $keha$
 DECLARE
     v_tulemus boolean;
 BEGIN
-    SELECT public.f_on_kaubahaldur(e_meil,parool) INTO STRICT v_tulemus
+    SELECT public.f_on_kaubahaldur(p_kasutajanimi => e_meil,p_parool => parool) INTO STRICT v_tulemus
         FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR';
     IF v_tulemus IS DISTINCT FROM p_oodatav THEN
         RAISE EXCEPTION 'Tuvastamisfunktsiooni tulemus ei vasta oodatule';
@@ -79,25 +79,25 @@ DECLARE
     v_parool text;
 BEGIN
     SELECT * INTO STRICT v_sisend FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR';
-    IF NOT public.f_on_kaubahaldur(v_sisend.e_meil,v_sisend.parool)
-        OR NOT public.f_on_kaubahaldur(upper(v_sisend.e_meil),v_sisend.parool)
-        OR NOT public.f_on_kaubahaldur(initcap(v_sisend.e_meil),v_sisend.parool) THEN
+    IF NOT public.f_on_kaubahaldur(p_kasutajanimi => v_sisend.e_meil,p_parool => v_sisend.parool)
+        OR NOT public.f_on_kaubahaldur(p_kasutajanimi => upper(v_sisend.e_meil),p_parool => v_sisend.parool)
+        OR NOT public.f_on_kaubahaldur(p_kasutajanimi => initcap(v_sisend.e_meil),p_parool => v_sisend.parool) THEN
         RAISE EXCEPTION 'Õige parool ja meiliaadressi eri tõstud peavad sobima';
     END IF;
     FOREACH v_parool IN ARRAY ARRAY['kindlasti-vale-naidis',upper(v_sisend.parool),
             v_sisend.parool||' ',NULL] LOOP
-        IF public.f_on_kaubahaldur(v_sisend.e_meil,v_parool) IS DISTINCT FROM FALSE THEN
+        IF public.f_on_kaubahaldur(p_kasutajanimi => v_sisend.e_meil,p_parool => v_parool) IS DISTINCT FROM FALSE THEN
             RAISE EXCEPTION 'Vale, muudetud tõstuga või NULL-parool peab ebaõnnestuma';
         END IF;
     END LOOP;
     FOREACH v_parool IN ARRAY ARRAY['puuduv@example.invalid','',NULL,' '||v_sisend.e_meil||' '] LOOP
-        IF public.f_on_kaubahaldur(v_parool,v_sisend.parool) IS DISTINCT FROM FALSE THEN
+        IF public.f_on_kaubahaldur(p_kasutajanimi => v_parool,p_parool => v_sisend.parool) IS DISTINCT FROM FALSE THEN
             RAISE EXCEPTION 'Puuduv või tühikutega kasutajanimi peab ebaõnnestuma';
         END IF;
     END LOOP;
     FOR v_rida IN SELECT * FROM tuvastamise_sisend
         WHERE rolli_kood='JUHATAJA' OR tootaja_id IS NULL LOOP
-        IF public.f_on_kaubahaldur(v_rida.e_meil,v_rida.parool) IS DISTINCT FROM FALSE THEN
+        IF public.f_on_kaubahaldur(p_kasutajanimi => v_rida.e_meil,p_parool => v_rida.parool) IS DISTINCT FROM FALSE THEN
             RAISE EXCEPTION 'Juhataja ja mittetöötaja ei tohi kaubahalduri rakendusse pääseda';
         END IF;
     END LOOP;
@@ -112,24 +112,24 @@ $sisend$;
 SAVEPOINT konto;
 UPDATE kasutajakonto SET on_aktiivne=FALSE
 WHERE isik_id=(SELECT isik_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR');
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO konto;
 
 SAVEPOINT konto_puudub;
 DELETE FROM kasutajakonto
 WHERE isik_id=(SELECT isik_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR');
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO konto_puudub;
 
 SAVEPOINT varjutamine;
 CREATE TEMP TABLE isik(e_meil text);
-SELECT pg_temp.f_kontrolli_tuvastamist(TRUE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => TRUE);
 ROLLBACK TO varjutamine;
 
 SAVEPOINT isiku_seisund;
 UPDATE isik SET isiku_seisundi_liik_id=(SELECT isiku_seisundi_liik_id FROM isiku_seisundi_liik WHERE kood='SU')
 WHERE isik_id=(SELECT isik_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR');
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO isiku_seisund;
 
 DO $tootaja_seisund$
@@ -143,7 +143,7 @@ BEGIN
     FOR v_seisund IN SELECT * FROM tootaja_seisundi_liik LOOP
         UPDATE tootaja SET tootaja_seisundi_liik_id=v_seisund.tootaja_seisundi_liik_id
             WHERE tootaja_id=(SELECT tootaja_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR');
-        PERFORM pg_temp.f_kontrolli_tuvastamist(v_seisund.kood IN ('KA','TO','PU'));
+        PERFORM pg_temp.f_kontrolli_tuvastamist(p_oodatav => v_seisund.kood IN ('KA','TO','PU'));
     END LOOP;
     UPDATE tootaja SET tootaja_seisundi_liik_id=v_vana
         WHERE tootaja_id=(SELECT tootaja_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR');
@@ -156,25 +156,25 @@ UPDATE tootaja_rolli_omamine SET lopu_aeg=date_trunc('second',CURRENT_TIMESTAMP)
 WHERE tootaja_id=(SELECT tootaja_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR')
     AND lopu_aeg='infinity';
 -- Lõpuhetk enam sisse ei kuulu.
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO rolli_lopp;
 
 SAVEPOINT rolli_algus;
 UPDATE tootaja_rolli_omamine SET alguse_aeg=CURRENT_TIMESTAMP+INTERVAL '1 day'
 WHERE tootaja_id=(SELECT tootaja_id FROM tuvastamise_sisend WHERE rolli_kood='KAUBAHALDUR')
     AND lopu_aeg='infinity';
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO rolli_algus;
 
 SAVEPOINT rolli_aktiivsus;
 UPDATE tootaja_roll SET on_aktiivne=FALSE WHERE kood='KAUBAHALDUR';
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO rolli_aktiivsus;
 
 -- Sama tunnuse juures koodi muutmine peab muutma ka otsust.
 SAVEPOINT klassifikaatori_kood;
 UPDATE tootaja_roll SET kood='U10' WHERE kood='KAUBAHALDUR';
-SELECT pg_temp.f_kontrolli_tuvastamist(FALSE);
+SELECT pg_temp.f_kontrolli_tuvastamist(p_oodatav => FALSE);
 ROLLBACK TO klassifikaatori_kood;
 
 SAVEPOINT meili_unikaalsus;
@@ -232,10 +232,10 @@ FROM tootaja AS t JOIN isik USING (isik_id) CROSS JOIN tootaja_roll AS r
 WHERE isikukood='U10MIG' AND r.kood='KAUBAHALDUR';
 DO $parast_migratsiooni$
 BEGIN
-    IF public.f_on_kaubahaldur('u10-migratsioon@example.invalid','naidis-parool-1') IS DISTINCT FROM TRUE THEN
+    IF public.f_on_kaubahaldur(p_kasutajanimi => 'u10-migratsioon@example.invalid',p_parool => 'naidis-parool-1') IS DISTINCT FROM TRUE THEN
         RAISE EXCEPTION 'Migreeritud konto ja rolli algushetk peavad sisselogimise lubama';
     END IF;
-    PERFORM pg_temp.f_kontrolli_tuvastamist(TRUE);
+    PERFORM pg_temp.f_kontrolli_tuvastamist(p_oodatav => TRUE);
 END;
 $parast_migratsiooni$;
 

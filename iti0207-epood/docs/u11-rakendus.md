@@ -431,7 +431,7 @@ andmebaasi tasemel täiendavat kaitset.
 
 [Liidese kontrolltestid](../sql/tests/09_1_rakenduse_liides.sql) kontrollivad
 seisundeid erinevate tehniliste tunnustega, talve- ja suveaega, eeltäidet ja
-märkeruute, mõlema vormi positsioonilisi kutseid tüübita literaalidega,
+märkeruute, mõlema vormi nimelisi kutseid tüübita literaalidega,
 suurtähtedega kasutajanime, suletud klassifikaatoreid, koondloendeid, õigusi ning üheksa
 andmemuudatuse kutset. [Loetavad näited](../sql/tests/09_1_rakenduse_liides_naited.sql)
 kasutavad ainult väljamõeldud testkontot ja võtavad muudatused tagasi.

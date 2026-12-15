@@ -80,13 +80,13 @@ BEGIN
                 RAISE SQLSTATE 'ZT001';
             EXCEPTION WHEN SQLSTATE 'ZT001' THEN NULL; END;
         ELSE
-            PERFORM pg_temp.u9_viga(v_lause,'kaup_algseisund','Uue kauba seisund peab olema ootel.');
+            PERFORM pg_temp.u9_viga(p_lause => v_lause,p_reegel => 'kaup_algseisund',p_teade => 'Uue kauba seisund peab olema ootel.');
         END IF;
     END LOOP;
     -- 4 x 4: viis üleminekut ja neli sama seisundi tagasikirjutamist on lubatud.
     FOR v_vana IN 1..4 LOOP
         FOR v_uus IN 1..4 LOOP
-            PERFORM pg_temp.u9_seisund(v_id,v_vana);
+            PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => v_vana);
             SELECT to_jsonb(k) INTO v_enne FROM kaup k WHERE kaup_id=v_id;
             v_lause:=format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=%s) WHERE kaup_id=%s',v_uus,v_id);
             IF v_vana=v_uus OR (v_vana,v_uus) IN ((1,2),(3,2),(2,3),(2,4),(3,4)) THEN
@@ -94,7 +94,7 @@ BEGIN
                 IF NOT EXISTS(SELECT 1 FROM kaup k JOIN kauba_seisundi_liik s USING(kauba_seisundi_liik_id)
                     WHERE k.kaup_id=v_id AND s.kood=v_uus) THEN RAISE EXCEPTION 'Vale sihtseisund'; END IF;
             ELSE
-                PERFORM pg_temp.u9_viga(v_lause,'kaup_seisundimuudatus','Kauba seisundimuudatus ei ole lubatud.');
+                PERFORM pg_temp.u9_viga(p_lause => v_lause,p_reegel => 'kaup_seisundimuudatus',p_teade => 'Kauba seisundimuudatus ei ole lubatud.');
                 v_keelatud:=v_keelatud+1;
                 IF v_enne IS DISTINCT FROM (SELECT to_jsonb(k) FROM kaup k WHERE kaup_id=v_id) THEN
                     RAISE EXCEPTION 'Keelatud üleminek muutis andmeid';
@@ -105,34 +105,34 @@ BEGIN
     IF v_lubatud<>9 OR v_keelatud<>7 THEN RAISE EXCEPTION 'Seisundimaatriks jäi puudulikuks'; END IF;
     RAISE NOTICE 'Seisundimaatriks: 9 lubatud, 7 keelatud';
     -- Juhendi kohustuslik katse, olemas on kaup igas neljas seisundis.
-    PERFORM pg_temp.u9_seisund(v_id,1);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 1);
     IF (SELECT count(DISTINCT s.kood) FROM kaup k JOIN kauba_seisundi_liik s USING(kauba_seisundi_liik_id))<>4 THEN
         RAISE EXCEPTION 'Sama seisundi katse vajab kõiki nelja seisundit';
     END IF;
     UPDATE kaup SET kauba_seisundi_liik_id=kauba_seisundi_liik_id;
-    PERFORM pg_temp.u9_seisund(v_id,1);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 1);
     DELETE FROM kauba_kategooria_omamine WHERE kaup_id=v_id;
     FOREACH v_vana IN ARRAY ARRAY[1,3] LOOP
-        PERFORM pg_temp.u9_seisund(v_id,v_vana);
-        PERFORM pg_temp.u9_viga(format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=%s',v_id),
-            'kaup_aktiveerimine','Kauba aktiveerimiseks peab sellel olema vähemalt üks kategooria.');
+        PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => v_vana);
+        PERFORM pg_temp.u9_viga(p_lause => format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=%s',v_id),
+            p_reegel => 'kaup_aktiveerimine',p_teade => 'Kauba aktiveerimiseks peab sellel olema vähemalt üks kategooria.');
     END LOOP;
-    PERFORM pg_temp.u9_seisund(v_id,1);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 1);
     INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT v_id,kauba_kategooria_id FROM kauba_kategooria WHERE kood='KLASSIKALINE';
     UPDATE kauba_seisundi_liik SET on_aktiivne=FALSE WHERE kood=2;
-    PERFORM pg_temp.u9_viga(format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=%s',v_id),
-        'kaup_aktiivne_seisund','Kauba uus seisund peab olema aktiivne klassifikaatoriväärtus.');
+    PERFORM pg_temp.u9_viga(p_lause => format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=%s',v_id),
+        p_reegel => 'kaup_aktiivne_seisund',p_teade => 'Kauba uus seisund peab olema aktiivne klassifikaatoriväärtus.');
     UPDATE kauba_seisundi_liik SET on_aktiivne=TRUE WHERE kood=2;
     FOR v_vana IN 2..4 LOOP
-        PERFORM pg_temp.u9_seisund(v_id,v_vana);
-        PERFORM pg_temp.u9_viga(format('DELETE FROM kaup WHERE kaup_id=%s',v_id),'kaup_kustutamine','Kustutada saab ainult ootel kaupa.');
+        PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => v_vana);
+        PERFORM pg_temp.u9_viga(p_lause => format('DELETE FROM kaup WHERE kaup_id=%s',v_id),p_reegel => 'kaup_kustutamine',p_teade => 'Kustutada saab ainult ootel kaupa.');
         IF NOT EXISTS(SELECT 1 FROM nutitelefon WHERE kaup_id=v_id)
             OR NOT EXISTS(SELECT 1 FROM kauba_variant WHERE kaup_id=v_id)
             OR NOT EXISTS(SELECT 1 FROM kauba_kategooria_omamine WHERE kaup_id=v_id) THEN
             RAISE EXCEPTION 'Keelatud kustutamine eemaldas sõltuva rea';
         END IF;
     END LOOP;
-    PERFORM pg_temp.u9_seisund(v_id,1);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 1);
     DELETE FROM kaup WHERE kaup_id=v_id;
     IF EXISTS(SELECT 1 FROM kaup WHERE kaup_id=v_id)
         OR EXISTS(SELECT 1 FROM nutitelefon WHERE kaup_id=v_id)
@@ -155,7 +155,7 @@ BEGIN
     SELECT kaup_id INTO STRICT v_id FROM kaup WHERE kauba_kood='APL001';
     SELECT to_jsonb(n) INTO v_telefon FROM nutitelefon n WHERE kaup_id=v_id;
     FOREACH v_seisund IN ARRAY ARRAY[1,2,3,4] LOOP
-        PERFORM pg_temp.u9_seisund(v_id,v_seisund);
+        PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => v_seisund);
         -- Muutmata põhiandmed ja muutmata lisaandmed on kõigis seisundites lubatud.
         UPDATE kaup SET kauba_kood=kauba_kood,nimetus=nimetus,hind=hind,
             kirjeldus=kirjeldus,pildi_aadress=pildi_aadress,brand_id=brand_id WHERE kaup_id=v_id;
@@ -171,7 +171,7 @@ BEGIN
                 BEGIN EXECUTE v_lause; RAISE SQLSTATE 'ZT001';
                 EXCEPTION WHEN SQLSTATE 'ZT001' THEN NULL; END;
             ELSE
-                PERFORM pg_temp.u9_viga(v_lause,'kaup_muudetavus',NULL,split_part(v_osa,'=',1));
+                PERFORM pg_temp.u9_viga(p_lause => v_lause,p_reegel => 'kaup_muudetavus',p_teade => NULL,p_veerg => split_part(v_osa,'=',1));
             END IF;
         END LOOP;
         -- Igas lisatabelis: INSERT, tegelik UPDATE ja DELETE.
@@ -199,17 +199,17 @@ BEGIN
                     RAISE SQLSTATE 'ZT001';
                 EXCEPTION WHEN SQLSTATE 'ZT001' THEN NULL; END;
             ELSE
-                PERFORM pg_temp.u9_viga(v_lause,v_tabel || '_kauba_muudetavus');
+                PERFORM pg_temp.u9_viga(p_lause => v_lause,p_reegel => v_tabel || '_kauba_muudetavus');
             END IF;
         END LOOP;
     END LOOP;
-    PERFORM pg_temp.u9_seisund(v_id,1);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 1);
     INSERT INTO kaup (kauba_kood,nimetus,hind,kirjeldus,kauba_seisundi_liik_id,
         brand_id,registreerija_id,viimase_muutja_id)
     SELECT 'TRG005','Lisaandmete liigutamise kontroll',100,'Teise muudetava kauba kontrollkirjeldus',
         kauba_seisundi_liik_id,brand_id,registreerija_id,viimase_muutja_id FROM kaup WHERE kaup_id=v_id;
     SELECT kaup_id INTO v_teine FROM kaup WHERE kauba_kood='TRG005';
-    PERFORM pg_temp.u9_seisund(v_teine,3);
+    PERFORM pg_temp.u9_seisund(p_id => v_teine,p_kood => 3);
     FOREACH v_tabel IN ARRAY ARRAY['nutitelefon','kauba_variant','kauba_kategooria_omamine'] LOOP
         BEGIN
             EXECUTE format('UPDATE %I SET kaup_id=(SELECT kaup_id FROM kaup WHERE kauba_kood=''TRG005'') WHERE kaup_id=%s',v_tabel,v_id);
@@ -217,24 +217,24 @@ BEGIN
         EXCEPTION WHEN SQLSTATE 'ZT001' THEN NULL; END;
     END LOOP;
     -- Lisaandmete teisaldamisel kontrollitakse nii vana kui uut kaupa.
-    PERFORM pg_temp.u9_seisund(v_id,1);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 1);
     FOREACH v_tabel IN ARRAY ARRAY['nutitelefon','kauba_variant','kauba_kategooria_omamine'] LOOP
-        PERFORM pg_temp.u9_viga(format('UPDATE %I SET kaup_id=(SELECT kaup_id FROM kaup WHERE kauba_kood=''APL002'') WHERE kaup_id=%s',v_tabel,v_id),v_tabel || '_kauba_muudetavus');
+        PERFORM pg_temp.u9_viga(p_lause => format('UPDATE %I SET kaup_id=(SELECT kaup_id FROM kaup WHERE kauba_kood=''APL002'') WHERE kaup_id=%s',v_tabel,v_id),p_reegel => v_tabel || '_kauba_muudetavus');
     END LOOP;
-    PERFORM pg_temp.u9_seisund(v_id,2);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 2);
     FOREACH v_tabel IN ARRAY ARRAY['nutitelefon','kauba_variant','kauba_kategooria_omamine'] LOOP
-        PERFORM pg_temp.u9_viga(format('UPDATE %I SET kaup_id=(SELECT kaup_id FROM kaup WHERE kauba_kood=''APL003'') WHERE kaup_id=%s',v_tabel,v_id),v_tabel || '_kauba_muudetavus');
+        PERFORM pg_temp.u9_viga(p_lause => format('UPDATE %I SET kaup_id=(SELECT kaup_id FROM kaup WHERE kauba_kood=''APL003'') WHERE kaup_id=%s',v_tabel,v_id),p_reegel => v_tabel || '_kauba_muudetavus');
     END LOOP;
     -- Tegelik muutus puudub, kui suletud klassifikaator kirjutatakse samana tagasi.
     UPDATE kauba_seisundi_liik SET on_aktiivne=FALSE WHERE kood=2;
     UPDATE kaup SET kauba_seisundi_liik_id=kauba_seisundi_liik_id WHERE kaup_id=v_id;
     UPDATE kauba_seisundi_liik SET on_aktiivne=TRUE WHERE kood=2;
-    PERFORM pg_temp.u9_seisund(v_id,3);
+    PERFORM pg_temp.u9_seisund(p_id => v_id,p_kood => 3);
     UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2),hind=hind+1 WHERE kaup_id=v_id;
-    PERFORM pg_temp.u9_viga(format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=3),hind=hind+1 WHERE kaup_id=%s',v_id),'kaup_muudetavus');
+    PERFORM pg_temp.u9_viga(p_lause => format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=3),hind=hind+1 WHERE kaup_id=%s',v_id),p_reegel => 'kaup_muudetavus');
     SELECT to_jsonb(k),reg_aeg INTO v_enne,v_reg FROM kaup k WHERE kaup_id=v_id;
-    PERFORM pg_temp.u9_viga(format('UPDATE kaup SET reg_aeg=reg_aeg-interval ''1 day'' WHERE kaup_id=%s',v_id),'kaup_reg_andmed','Kauba registreerijat ja registreerimise aega ei saa muuta.');
-    PERFORM pg_temp.u9_viga(format('UPDATE kaup SET registreerija_id=(SELECT max(tootaja_id) FROM tootaja) WHERE kaup_id=%s',v_id),'kaup_reg_andmed');
+    PERFORM pg_temp.u9_viga(p_lause => format('UPDATE kaup SET reg_aeg=reg_aeg-interval ''1 day'' WHERE kaup_id=%s',v_id),p_reegel => 'kaup_reg_andmed',p_teade => 'Kauba registreerijat ja registreerimise aega ei saa muuta.');
+    PERFORM pg_temp.u9_viga(p_lause => format('UPDATE kaup SET registreerija_id=(SELECT max(tootaja_id) FROM tootaja) WHERE kaup_id=%s',v_id),p_reegel => 'kaup_reg_andmed');
     UPDATE kaup SET reg_aeg=reg_aeg,registreerija_id=registreerija_id,
         viimase_muutm_aeg=TIMESTAMPTZ '2020-01-01' WHERE kaup_id=v_id;
     IF NOT EXISTS(SELECT 1 FROM kaup WHERE kaup_id=v_id AND reg_aeg=v_reg
@@ -254,8 +254,8 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM isik WHERE isik_id=v_isik
         AND viimase_muutm_aeg=CURRENT_TIMESTAMP::timestamptz(0)) THEN RAISE EXCEPTION 'Isiku aja triger ei toimi'; END IF;
     FOREACH v_tabel IN ARRAY ARRAY['kaup','nutitelefon','kauba_variant','kauba_kategooria_omamine'] LOOP
-        PERFORM pg_temp.u9_viga(format('TRUNCATE %I CASCADE',v_tabel),v_tabel || '_truncate',
-            'Kaupade ja nende lisaandmete tühjendamine ei ole lubatud.');
+        PERFORM pg_temp.u9_viga(p_lause => format('TRUNCATE %I CASCADE',v_tabel),p_reegel => v_tabel || '_truncate',
+            p_teade => 'Kaupade ja nende lisaandmete tühjendamine ei ole lubatud.');
     END LOOP;
     RAISE NOTICE 'Muudetavuse, registreerimisandmete, aja ja TRUNCATE katsed läbitud';
 END;
@@ -278,7 +278,7 @@ BEGIN
     RETURNING kaup_id INTO v_id;
     INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT v_id,kauba_kategooria_id FROM kauba_kategooria WHERE kood='KLASSIKALINE';
     UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=v_id;
-    PERFORM pg_temp.u9_viga(format('DELETE FROM kaup WHERE kaup_id=%s',v_id),'kaup_kustutamine');
+    PERFORM pg_temp.u9_viga(p_lause => format('DELETE FROM kaup WHERE kaup_id=%s',v_id),p_reegel => 'kaup_kustutamine');
     RAISE NOTICE 'Seisundeid kontrolliti koodide, mitte surrogaatvõtmete järgi';
 END;
 $koodid$;

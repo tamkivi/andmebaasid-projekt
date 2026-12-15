@@ -187,164 +187,173 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
     IF public.f_registreeri_nutitelefon_vormist(
-            p_kauba_kood:='UAP001',p_nimetus:='Vormi kontrolltelefon UAP001',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',p_on_veekindel:=NULL,
-            p_on_sormejalelugeja:=NULL,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM 'UAP001' THEN
+            p_kauba_kood => 'UAP001',p_nimetus => 'Vormi kontrolltelefon UAP001',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',p_on_veekindel => NULL,
+            p_on_sormejalelugeja => NULL,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM 'UAP001' THEN
         RAISE EXCEPTION 'Registreerimise tulemus ei vasta sisendile: UAP001';
     END IF;
     IF public.f_registreeri_nutitelefon_vormist(
-            p_kauba_kood:='UAP002',p_nimetus:='Vormi kontrolltelefon UAP002',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',p_on_veekindel:=NULL,
-            p_on_sormejalelugeja:=NULL,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM 'UAP002' THEN
+            p_kauba_kood => 'UAP002',p_nimetus => 'Vormi kontrolltelefon UAP002',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',p_on_veekindel => NULL,
+            p_on_sormejalelugeja => NULL,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM 'UAP002' THEN
         RAISE EXCEPTION 'Registreerimise tulemus ei vasta sisendile: UAP002';
     END IF;
     IF public.f_registreeri_nutitelefon_vormist(
-            p_kauba_kood:='UAP003',p_nimetus:='Vormi kontrolltelefon UAP003',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:=v_juhataja,p_brandi_kood:='APPLE',p_on_veekindel:=NULL,
-            p_on_sormejalelugeja:=NULL,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM NULL THEN
+            p_kauba_kood => 'UAP003',p_nimetus => 'Vormi kontrolltelefon UAP003',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => v_juhataja,p_brandi_kood => 'APPLE',p_on_veekindel => NULL,
+            p_on_sormejalelugeja => NULL,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM NULL THEN
         RAISE EXCEPTION 'Registreerimise tulemus ei vasta sisendile: UAP003';
     END IF;
     IF public.f_registreeri_nutitelefon_vormist(
-            p_kauba_kood:='UAP003',p_nimetus:='Vormi kontrolltelefon UAP003',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:='puuduv@example.invalid',p_brandi_kood:='APPLE',p_on_veekindel:=NULL,
-            p_on_sormejalelugeja:=NULL,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM NULL THEN
+            p_kauba_kood => 'UAP003',p_nimetus => 'Vormi kontrolltelefon UAP003',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => 'puuduv@example.invalid',p_brandi_kood => 'APPLE',p_on_veekindel => NULL,
+            p_on_sormejalelugeja => NULL,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM NULL THEN
         RAISE EXCEPTION 'Registreerimise tulemus ei vasta sisendile: UAP003';
     END IF;
     IF public.f_registreeri_nutitelefon_vormist(
-            p_kauba_kood:='UAP003',p_nimetus:='Vormi kontrolltelefon UAP003',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:=v_e_meil,p_brandi_kood:='GOOGLE',p_on_veekindel:=NULL,
-            p_on_sormejalelugeja:=NULL,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM NULL THEN
+            p_kauba_kood => 'UAP003',p_nimetus => 'Vormi kontrolltelefon UAP003',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => v_e_meil,p_brandi_kood => 'GOOGLE',p_on_veekindel => NULL,
+            p_on_sormejalelugeja => NULL,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM NULL THEN
         RAISE EXCEPTION 'Registreerimise tulemus ei vasta sisendile: UAP003';
     END IF;
     IF public.f_registreeri_nutitelefon(
-            p_kauba_kood:='UAP002',p_nimetus:='Vormi kontrolltelefon UAP002',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',p_on_veekindel:=FALSE,
-            p_on_sormejalelugeja:=FALSE,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS NOT NULL THEN
+            p_kauba_kood => 'UAP002',p_nimetus => 'Vormi kontrolltelefon UAP002',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',p_on_veekindel => FALSE,
+            p_on_sormejalelugeja => FALSE,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS NOT NULL THEN
         RAISE EXCEPTION 'Korduv registreerimine peab tagastama NULL-i';
     END IF;
     IF public.f_registreeri_nutitelefon(
-            p_kauba_kood:='UAP005',p_nimetus:='Vormi kontrolltelefon UAP005',p_hind:='899',
-            p_kirjeldus:='Vormi kaudu edastatud näidissisendid.',p_pildi_aadress:=NULL,
-            p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',p_on_veekindel:=FALSE,
-            p_on_sormejalelugeja:=FALSE,p_kaamera_kood_eesmine:='12',
-            p_kaamera_kood_tagumine:='48',p_sisemalu_kood:='128',p_diagonaali_kood:='6.1',
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM 'UAP005' THEN
+            p_kauba_kood => 'UAP005',p_nimetus => 'Vormi kontrolltelefon UAP005',p_hind => '899',
+            p_kirjeldus => 'Vormi kaudu edastatud näidissisendid.',p_pildi_aadress => NULL,
+            p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',p_on_veekindel => FALSE,
+            p_on_sormejalelugeja => FALSE,p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48',p_sisemalu_kood => '128',p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM 'UAP005' THEN
         RAISE EXCEPTION 'Alusfunktsiooni võrdluskutse ebaõnnestus';
     END IF;
-    -- pgApex koostab positsioonilise kutse tüübita literaalidest; märgitud ruut saadab TRUE.
+    -- Kontrollime pgApexi vormiväärtusi tüübita literaalidena. Märgitud ruut saadab TRUE.
     -- Vormindamine lisab ka kasutajanime literaalina, mitte tüübitud avaldisena.
     EXECUTE format($kutse$
-        SELECT public.f_registreeri_nutitelefon_vormist('UAP006','Vormi kontrolltelefon UAP006','899.50',
-            'Positsiooniline kutse tüübita literaalidega.',NULL,%L,'APPLE','TRUE',NULL,
-            '12','48','128','6.1','A16','2556x1179')
+        SELECT public.f_registreeri_nutitelefon_vormist(
+            p_kauba_kood => 'UAP006', p_nimetus => 'Vormi kontrolltelefon UAP006', p_hind => '899.50',
+            p_kirjeldus => 'Nimeline kutse tüübita literaalidega.', p_pildi_aadress => NULL,
+            p_e_meil => %L, p_brandi_kood => 'APPLE', p_on_veekindel => 'TRUE',
+            p_on_sormejalelugeja => NULL, p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48', p_sisemalu_kood => '128', p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16', p_ekraani_resolutsiooni_kood => '2556x1179')
         $kutse$,upper(v_e_meil)) INTO v_tulemus;
     IF v_tulemus IS DISTINCT FROM 'UAP006'
         OR NOT EXISTS (SELECT 1 FROM public.v_kauba_muutmise_vorm WHERE kauba_kood='UAP006'
             AND on_veekindel IS TRUE AND on_sormejalelugeja IS NULL AND hind=899.50) THEN
-        RAISE EXCEPTION 'Positsiooniline registreerimiskutse ei andnud oodatud tulemust';
+        RAISE EXCEPTION 'Nimeline registreerimiskutse ei andnud oodatud tulemust';
     END IF;
     SELECT * INTO STRICT v_r FROM public.v_kauba_muutmise_vorm WHERE kauba_kood='UAP006';
     EXECUTE format($kutse$
-        SELECT public.f_muuda_kaup_vormist(%L,'UAP006','UAP006','Vormi kontrolltelefon UAP006','900.50',
-            'Positsiooniline muutmiskutse tüübita literaalidega.',NULL,%L,'APPLE',NULL,'TRUE',
-            '12','48','128','6.1','A16','2556x1179')
+        SELECT public.f_muuda_kaup_vormist(
+            p_ver => %L, p_kauba_kood_vana => 'UAP006', p_kauba_kood_uus => 'UAP006',
+            p_nimetus => 'Vormi kontrolltelefon UAP006', p_hind => '900.50',
+            p_kirjeldus => 'Nimeline muutmiskutse tüübita literaalidega.', p_pildi_aadress => NULL,
+            p_e_meil => %L, p_brandi_kood => 'APPLE', p_on_veekindel => NULL,
+            p_on_sormejalelugeja => 'TRUE', p_kaamera_kood_eesmine => '12',
+            p_kaamera_kood_tagumine => '48', p_sisemalu_kood => '128', p_diagonaali_kood => '6.1',
+            p_protsessori_kood => 'A16', p_ekraani_resolutsiooni_kood => '2556x1179')
         $kutse$,v_r.ver,upper(v_e_meil)) INTO v_tulemus;
     IF v_tulemus IS DISTINCT FROM 'UAP006'
         OR NOT EXISTS (SELECT 1 FROM public.v_kauba_muutmise_vorm WHERE kauba_kood='UAP006'
             AND on_veekindel IS NULL AND on_sormejalelugeja IS TRUE AND hind=900.50) THEN
-        RAISE EXCEPTION 'Positsiooniline muutmiskutse ei andnud oodatud tulemust';
+        RAISE EXCEPTION 'Nimeline muutmiskutse ei andnud oodatud tulemust';
     END IF;
     -- Andmebaasis varem kinnitatud rea xmin muutub esimesel vormikutsest salvestamisel.
     SELECT * INTO STRICT v_r FROM public.v_kauba_muutmise_vorm WHERE kauba_kood='APL001';
     IF public.f_muuda_kaup_vormist(
-            p_ver:=v_r.ver,p_kauba_kood_vana:=v_r.kauba_kood,p_kauba_kood_uus:=v_r.kauba_kood,
-            p_nimetus:=v_r.nimetus,p_hind:=v_r.hind,p_kirjeldus:=v_r.kirjeldus,
-            p_pildi_aadress:=v_r.pildi_aadress,p_e_meil:=v_e_meil,p_brandi_kood:=v_r.brandi_kood,
-            p_on_veekindel:=v_r.on_veekindel,
-            p_on_sormejalelugeja:=v_r.on_sormejalelugeja,
-            p_kaamera_kood_eesmine:=v_r.eesmise_kaamera_kood,p_kaamera_kood_tagumine:=v_r.tagumise_kaamera_kood,
-            p_sisemalu_kood:=v_r.sisemalu_kood,p_diagonaali_kood:=v_r.diagonaali_kood,
-            p_protsessori_kood:=v_r.protsessori_kood,p_ekraani_resolutsiooni_kood:=v_r.ekraani_resolutsiooni_kood) IS DISTINCT FROM 'APL001' THEN
+            p_ver => v_r.ver,p_kauba_kood_vana => v_r.kauba_kood,p_kauba_kood_uus => v_r.kauba_kood,
+            p_nimetus => v_r.nimetus,p_hind => v_r.hind,p_kirjeldus => v_r.kirjeldus,
+            p_pildi_aadress => v_r.pildi_aadress,p_e_meil => v_e_meil,p_brandi_kood => v_r.brandi_kood,
+            p_on_veekindel => v_r.on_veekindel,
+            p_on_sormejalelugeja => v_r.on_sormejalelugeja,
+            p_kaamera_kood_eesmine => v_r.eesmise_kaamera_kood,p_kaamera_kood_tagumine => v_r.tagumise_kaamera_kood,
+            p_sisemalu_kood => v_r.sisemalu_kood,p_diagonaali_kood => v_r.diagonaali_kood,
+            p_protsessori_kood => v_r.protsessori_kood,p_ekraani_resolutsiooni_kood => v_r.ekraani_resolutsiooni_kood) IS DISTINCT FROM 'APL001' THEN
         RAISE EXCEPTION 'Eeltäidetud rea muutmata salvestamine ebaõnnestus';
     END IF;
     IF public.f_muuda_kaup_vormist(
-            p_ver:=v_r.ver,p_kauba_kood_vana:=v_r.kauba_kood,p_kauba_kood_uus:=v_r.kauba_kood,
-            p_nimetus:=v_r.nimetus,p_hind:=v_r.hind,p_kirjeldus:=v_r.kirjeldus,
-            p_pildi_aadress:=v_r.pildi_aadress,p_e_meil:=v_e_meil,p_brandi_kood:=v_r.brandi_kood,
-            p_on_veekindel:=v_r.on_veekindel,
-            p_on_sormejalelugeja:=v_r.on_sormejalelugeja,
-            p_kaamera_kood_eesmine:=v_r.eesmise_kaamera_kood,p_kaamera_kood_tagumine:=v_r.tagumise_kaamera_kood,
-            p_sisemalu_kood:=v_r.sisemalu_kood,p_diagonaali_kood:=v_r.diagonaali_kood,
-            p_protsessori_kood:=v_r.protsessori_kood,p_ekraani_resolutsiooni_kood:=v_r.ekraani_resolutsiooni_kood) IS NOT NULL THEN
+            p_ver => v_r.ver,p_kauba_kood_vana => v_r.kauba_kood,p_kauba_kood_uus => v_r.kauba_kood,
+            p_nimetus => v_r.nimetus,p_hind => v_r.hind,p_kirjeldus => v_r.kirjeldus,
+            p_pildi_aadress => v_r.pildi_aadress,p_e_meil => v_e_meil,p_brandi_kood => v_r.brandi_kood,
+            p_on_veekindel => v_r.on_veekindel,
+            p_on_sormejalelugeja => v_r.on_sormejalelugeja,
+            p_kaamera_kood_eesmine => v_r.eesmise_kaamera_kood,p_kaamera_kood_tagumine => v_r.tagumise_kaamera_kood,
+            p_sisemalu_kood => v_r.sisemalu_kood,p_diagonaali_kood => v_r.diagonaali_kood,
+            p_protsessori_kood => v_r.protsessori_kood,p_ekraani_resolutsiooni_kood => v_r.ekraani_resolutsiooni_kood) IS NOT NULL THEN
         RAISE EXCEPTION 'Aegunud vorm kirjutas uuema versiooni üle';
     END IF;
     SELECT * INTO STRICT v_r FROM public.v_kauba_muutmise_vorm WHERE kauba_kood='APL001';
     IF public.f_muuda_kaup(
-            p_ver:=v_r.ver,p_kauba_kood_vana:=v_r.kauba_kood,p_kauba_kood_uus:=v_r.kauba_kood,
-            p_nimetus:=v_r.nimetus,p_hind:=v_r.hind,p_kirjeldus:=v_r.kirjeldus,
-            p_pildi_aadress:=v_r.pildi_aadress,p_e_meil:=v_e_meil,p_brandi_kood:=v_r.brandi_kood,
-            p_on_veekindel:=coalesce(v_r.on_veekindel,FALSE),
-            p_on_sormejalelugeja:=coalesce(v_r.on_sormejalelugeja,FALSE),
-            p_kaamera_kood_eesmine:=v_r.eesmise_kaamera_kood,p_kaamera_kood_tagumine:=v_r.tagumise_kaamera_kood,
-            p_sisemalu_kood:=v_r.sisemalu_kood,p_diagonaali_kood:=v_r.diagonaali_kood,
-            p_protsessori_kood:=v_r.protsessori_kood,p_ekraani_resolutsiooni_kood:=v_r.ekraani_resolutsiooni_kood) IS DISTINCT FROM 'APL001' THEN
+            p_ver => v_r.ver,p_kauba_kood_vana => v_r.kauba_kood,p_kauba_kood_uus => v_r.kauba_kood,
+            p_nimetus => v_r.nimetus,p_hind => v_r.hind,p_kirjeldus => v_r.kirjeldus,
+            p_pildi_aadress => v_r.pildi_aadress,p_e_meil => v_e_meil,p_brandi_kood => v_r.brandi_kood,
+            p_on_veekindel => coalesce(v_r.on_veekindel,FALSE),
+            p_on_sormejalelugeja => coalesce(v_r.on_sormejalelugeja,FALSE),
+            p_kaamera_kood_eesmine => v_r.eesmise_kaamera_kood,p_kaamera_kood_tagumine => v_r.tagumise_kaamera_kood,
+            p_sisemalu_kood => v_r.sisemalu_kood,p_diagonaali_kood => v_r.diagonaali_kood,
+            p_protsessori_kood => v_r.protsessori_kood,p_ekraani_resolutsiooni_kood => v_r.ekraani_resolutsiooni_kood) IS DISTINCT FROM 'APL001' THEN
         RAISE EXCEPTION 'Vormirea edastamine alusfunktsioonile ebaõnnestus';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM public.v_kaupade_detailid_seostega
         WHERE kauba_kood='UAP001' AND on_veekindel='Ei' AND on_sormejalelugeja='Ei' AND pildi_aadress IS NULL) THEN
         RAISE EXCEPTION 'Valimata märkeruudud või tühi pildiaadress ei salvestunud õigesti';
     END IF;
-    IF public.f_lisa_kaup_kategooriasse(p_kauba_kood:='UAP001',p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP001'
-        OR public.f_lisa_kaup_kategooriasse(p_kauba_kood:='UAP001',p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_lisa_kauba_variant(p_kauba_kood:='UAP001',p_varv_kood:='WHITE',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP001'
-        OR public.f_lisa_kauba_variant(p_kauba_kood:='UAP001',p_varv_kood:='WHITE',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_lisa_kauba_variant(p_kauba_kood:='UAP001',p_varv_kood:='BLUE',p_e_meil:=v_e_meil) IS NOT NULL THEN
+    IF public.f_lisa_kaup_kategooriasse(p_kauba_kood => 'UAP001',p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP001'
+        OR public.f_lisa_kaup_kategooriasse(p_kauba_kood => 'UAP001',p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_lisa_kauba_variant(p_kauba_kood => 'UAP001',p_varv_kood => 'WHITE',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP001'
+        OR public.f_lisa_kauba_variant(p_kauba_kood => 'UAP001',p_varv_kood => 'WHITE',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_lisa_kauba_variant(p_kauba_kood => 'UAP001',p_varv_kood => 'BLUE',p_e_meil => v_e_meil) IS NOT NULL THEN
         RAISE EXCEPTION 'Seose lisamine, kordus või suletud valiku kontroll ebaõnnestus';
     END IF;
-    IF public.f_aktiveeri_kaup(p_kauba_kood:='UAP001',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP001'
-        OR public.f_aktiveeri_kaup(p_kauba_kood:='UAP001',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_aktiveeri_kaup(p_kauba_kood:='PUUDUV',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood:='UAP001',p_e_meil:=v_juhataja) IS NOT NULL
-        OR public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood:='UAP001',p_e_meil:='puuduv@example.invalid') IS NOT NULL THEN
+    IF public.f_aktiveeri_kaup(p_kauba_kood => 'UAP001',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP001'
+        OR public.f_aktiveeri_kaup(p_kauba_kood => 'UAP001',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_aktiveeri_kaup(p_kauba_kood => 'PUUDUV',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood => 'UAP001',p_e_meil => v_juhataja) IS NOT NULL
+        OR public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood => 'UAP001',p_e_meil => 'puuduv@example.invalid') IS NOT NULL THEN
         RAISE EXCEPTION 'Aktiveerimine, kordus, puuduv kaup või sobimatu tegija ei andnud õiget tulemust';
     END IF;
     BEGIN
-        PERFORM public.f_unusta_kaup(p_kauba_kood:='UAP001',p_e_meil:=v_e_meil);
+        PERFORM public.f_unusta_kaup(p_kauba_kood => 'UAP001',p_e_meil => v_e_meil);
         RAISE EXCEPTION 'Aktiivse kauba unustamine õnnestus';
     EXCEPTION WHEN check_violation THEN
         GET STACKED DIAGNOSTICS v_reegel=CONSTRAINT_NAME;
         IF v_reegel<>'kaup_kustutamine' THEN RAISE; END IF;
     END;
-    IF public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood:='UAP001',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP001'
-        OR public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood:='UAP001',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_eemalda_kaup_kategooriast(p_kauba_kood:='UAP001',p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP001'
-        OR public.f_eemalda_kaup_kategooriast(p_kauba_kood:='UAP001',p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_eemalda_kauba_variant(p_kauba_kood:='UAP001',p_varv_kood:='WHITE',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP001'
-        OR public.f_eemalda_kauba_variant(p_kauba_kood:='UAP001',p_varv_kood:='WHITE',p_e_meil:=v_e_meil) IS NOT NULL
-        OR public.f_unusta_kaup(p_kauba_kood:='UAP002',p_e_meil:=v_e_meil) IS DISTINCT FROM 'UAP002'
-        OR public.f_unusta_kaup(p_kauba_kood:='UAP002',p_e_meil:=v_e_meil) IS NOT NULL THEN
+    IF public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood => 'UAP001',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP001'
+        OR public.f_muuda_kaup_mitteaktiivseks(p_kauba_kood => 'UAP001',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_eemalda_kaup_kategooriast(p_kauba_kood => 'UAP001',p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP001'
+        OR public.f_eemalda_kaup_kategooriast(p_kauba_kood => 'UAP001',p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_eemalda_kauba_variant(p_kauba_kood => 'UAP001',p_varv_kood => 'WHITE',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP001'
+        OR public.f_eemalda_kauba_variant(p_kauba_kood => 'UAP001',p_varv_kood => 'WHITE',p_e_meil => v_e_meil) IS NOT NULL
+        OR public.f_unusta_kaup(p_kauba_kood => 'UAP002',p_e_meil => v_e_meil) IS DISTINCT FROM 'UAP002'
+        OR public.f_unusta_kaup(p_kauba_kood => 'UAP002',p_e_meil => v_e_meil) IS NOT NULL THEN
         RAISE EXCEPTION 'Mitteaktiivseks muutmine, seoste eemaldamine või ootel kauba unustamine ebaõnnestus';
     END IF;
     BEGIN
-        PERFORM public.f_aktiveeri_kaup(p_kauba_kood:='UAP001',p_e_meil:=v_e_meil);
+        PERFORM public.f_aktiveeri_kaup(p_kauba_kood => 'UAP001',p_e_meil => v_e_meil);
         RAISE EXCEPTION 'Kategooriata kauba aktiveerimine õnnestus';
     EXCEPTION WHEN check_violation THEN
         GET STACKED DIAGNOSTICS v_reegel=CONSTRAINT_NAME;
