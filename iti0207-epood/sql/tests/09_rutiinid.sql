@@ -658,6 +658,19 @@ BEGIN
             RAISE EXCEPTION 'Ühine töötajaotsing ei vasta e-posti unikaalsusele';
         END IF;
         SELECT kaup_id INTO v_id FROM kaup WHERE kauba_kood='APL001';
+        UPDATE kauba_kategooria_tyyp SET on_aktiivne=FALSE
+        WHERE kauba_kategooria_tyyp_id=(SELECT kauba_kategooria_tyyp_id
+            FROM kauba_kategooria WHERE kood='MEESTELEFONID');
+        SELECT f_lisa_kaup_kategooriasse(p_kauba_kood => 'APL001',
+            p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) INTO v_tulemus;
+        IF v_tulemus IS NOT NULL OR EXISTS (SELECT 1 FROM kauba_kategooria_omamine
+            JOIN kauba_kategooria USING (kauba_kategooria_id)
+            WHERE kaup_id=v_id AND kood='MEESTELEFONID') THEN
+            RAISE EXCEPTION 'OP7 lubas lisada suletud tüübiga kategooria';
+        END IF;
+        UPDATE kauba_kategooria_tyyp SET on_aktiivne=TRUE
+        WHERE kauba_kategooria_tyyp_id=(SELECT kauba_kategooria_tyyp_id
+            FROM kauba_kategooria WHERE kood='MEESTELEFONID');
         PERFORM pg_temp.u9_aeg(v_id);
         SELECT f_lisa_kaup_kategooriasse(p_kauba_kood:='APL001',
             p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) INTO v_tulemus;

@@ -229,10 +229,10 @@ COMMENT ON FUNCTION f_muuda_kaup(text,character varying,character varying,charac
     numeric,numeric,integer,numeric,character varying,character varying) IS
     'OP6: muudab ootel või mitteaktiivse kauba ja telefoni ühe lausega. xmin võrdlus välistab vananenud versiooni ülekirjutamise. Kauba halduri volitust ning uue brändi ja telefoni klassifikaatorite aktiivsust kontrollitakse FOR SHARE kaitsega. Olemasolev telefon lukustatakse FOR NO KEY UPDATE abil enne kauba muutmist, et vältida jagatud luku tugevdamisel tekkivat ummikseisu. Määrab viimase muutja; aja ja muudetavuse kontrolli teeb triger. Säilitab registreerija, registreerimisaja ja seisundi; õnnestumisel tagastab uue kaubakoodi, muidu NULL.';
 
-CREATE OR REPLACE FUNCTION f_lisa_kaup_kategooriasse(
-    p_kauba_kood kaup.kauba_kood%TYPE,
-    p_kauba_kategooria_kood kauba_kategooria.kood%TYPE,p_e_meil isik.e_meil%TYPE)
-RETURNS kaup.kauba_kood%TYPE
+CREATE OR REPLACE FUNCTION public.f_lisa_kaup_kategooriasse(
+    p_kauba_kood varchar,
+    p_kauba_kategooria_kood varchar,p_e_meil varchar)
+RETURNS varchar
 LANGUAGE SQL VOLATILE SECURITY DEFINER
 SET search_path = public, pg_temp
 BEGIN ATOMIC
@@ -240,8 +240,14 @@ WITH valik AS MATERIALIZED (
     SELECT k.kaup_id,tegija.tootaja_id,c.kauba_kategooria_id
     FROM public.kaup AS k
     CROSS JOIN public.f_leia_tootaja(p_e_meil:=p_e_meil,p_rolli_kood:='KAUBAHALDUR') AS tegija(tootaja_id)
-    CROSS JOIN (SELECT kauba_kategooria_id FROM public.kauba_kategooria
-        WHERE (kood=p_kauba_kategooria_kood) AND on_aktiivne FOR SHARE) AS c
+    CROSS JOIN (
+        SELECT kat.kauba_kategooria_id
+        FROM public.kauba_kategooria AS kat
+        JOIN public.kauba_kategooria_tyyp AS tyyp USING (kauba_kategooria_tyyp_id)
+        WHERE kat.kood = p_kauba_kategooria_kood
+          AND kat.on_aktiivne AND tyyp.on_aktiivne
+        FOR SHARE OF kat, tyyp
+    ) AS c
     WHERE (k.kauba_kood=p_kauba_kood)
     FOR UPDATE OF k
 ), seos AS (
@@ -259,7 +265,7 @@ WITH valik AS MATERIALIZED (
 SELECT m.kauba_kood FROM muudetud AS m;
 END;
 COMMENT ON FUNCTION f_lisa_kaup_kategooriasse(character varying,character varying,character varying) IS
-    'OP7: lisab kaubale kategooria ainult ootel või mitteaktiivsel kaubal. Kauba halduri volituse kontrollib ühine FOR SHARE lukuga otsing; klassifikaatori kontroll on FOR SHARE kaitsega, muudetavust kontrollib triger. Kauba rida lukustatakse sama lause sees muutmiseks enne seose töötlemist. Muutja uuendatakse ja aja määramise triger käivitub ainult seose tegelikul muutumisel; siis tagastatakse kaubakood, muidu NULL.';
+    'OP7: lisab ootel või mitteaktiivsele kaubale aktiivse kategooria, mille tüüp on aktiivne. FOR SHARE kaitseb kategooria ja tüübi ridu ning halduri volituse kontrolli. Kauba muudetavust kontrollib triger. Kauba rida lukustatakse sama lause sees muutmiseks enne seose töötlemist. Muutja uuendatakse ja aja määramise triger käivitub ainult seose tegelikul muutumisel; siis tagastatakse kaubakood, muidu NULL.';
 
 CREATE OR REPLACE FUNCTION f_eemalda_kaup_kategooriast(
     p_kauba_kood kaup.kauba_kood%TYPE,

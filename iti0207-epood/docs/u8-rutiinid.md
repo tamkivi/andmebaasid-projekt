@@ -60,7 +60,8 @@ esimesena, ootas abifunktsioon seda muudatust ja tagastas seejärel tühja hulga
 | OP4 | Valitakse sihtseisundi kood 3; kaup ei ole veel sihtseisundis |
 | OP5 | Valitakse sihtseisundi kood 4; kaup ei ole veel sihtseisundis |
 | OP6 | Sama `xmin`, olemasolev telefon ning aktiivne uus bränd ja telefoni klassifikaatorid |
-| OP7, OP9 | Aktiivne lisatav kategooria või värv; korduvat seost ei lisata |
+| OP7 | Kategooria ja selle tüüp on aktiivsed. Korduvat seost ei lisata |
+| OP9 | Värv on aktiivne. Korduvat seost ei lisata |
 | OP8, OP10 | Eemaldatav klassifikaator on olemas; suletud klassifikaatori seost võib eemaldada |
 
 Klassifikaatoreid otsitakse sisuliste koodide, mitte nimetuste või eeldatavate
