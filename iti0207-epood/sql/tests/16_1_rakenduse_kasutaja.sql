@@ -138,7 +138,7 @@ SELECT :'keeld'='42501' AS korras \gset
     \quit 1
 \endif
 \set ON_ERROR_STOP off
-INSERT INTO public.kaup DEFAULT VALUES;
+INSERT INTO public.kaup (kauba_kood) VALUES (DEFAULT);
 \set keeld :SQLSTATE
 \set ON_ERROR_STOP on
 SELECT :'keeld'='42501' AS korras \gset

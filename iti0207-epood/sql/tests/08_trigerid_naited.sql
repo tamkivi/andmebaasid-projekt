@@ -107,10 +107,10 @@ ROLLBACK;
 \echo trig_kauba_kategooria_omamine_kauba_muudetavus
 START TRANSACTION;
 -- Tulemus: ootel kauba lisaandmete toiming õnnestub.
-INSERT INTO kauba_kategooria_omamine SELECT (SELECT kaup_id FROM kaup WHERE kauba_kood='APL001'),kauba_kategooria_id FROM kauba_kategooria WHERE kood='MEESTELEFONID';
+INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT (SELECT kaup_id FROM kaup WHERE kauba_kood='APL001'),kauba_kategooria_id FROM kauba_kategooria WHERE kood='MEESTELEFONID';
 -- Tulemus: ebaõnnestub veateatega "Kauba lisaandmeid saab muuta ainult ootel või mitteaktiivses seisundis.".
 \set ON_ERROR_STOP off
-INSERT INTO kauba_kategooria_omamine SELECT (SELECT kaup_id FROM kaup WHERE kauba_kood='APL002'),kauba_kategooria_id FROM kauba_kategooria WHERE kood='MEESTELEFONID';
+INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT (SELECT kaup_id FROM kaup WHERE kauba_kood='APL002'),kauba_kategooria_id FROM kauba_kategooria WHERE kood='MEESTELEFONID';
 \set ON_ERROR_STOP on
 ROLLBACK;
 

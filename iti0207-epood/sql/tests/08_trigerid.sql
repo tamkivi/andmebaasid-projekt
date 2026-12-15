@@ -118,7 +118,7 @@ BEGIN
             'kaup_aktiveerimine','Kauba aktiveerimiseks peab sellel olema vähemalt üks kategooria.');
     END LOOP;
     PERFORM pg_temp.u9_seisund(v_id,1);
-    INSERT INTO kauba_kategooria_omamine SELECT v_id,kauba_kategooria_id FROM kauba_kategooria WHERE kood='KLASSIKALINE';
+    INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT v_id,kauba_kategooria_id FROM kauba_kategooria WHERE kood='KLASSIKALINE';
     UPDATE kauba_seisundi_liik SET on_aktiivne=FALSE WHERE kood=2;
     PERFORM pg_temp.u9_viga(format('UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=%s',v_id),
         'kaup_aktiivne_seisund','Kauba uus seisund peab olema aktiivne klassifikaatoriväärtus.');
@@ -176,13 +176,17 @@ BEGIN
         END LOOP;
         -- Igas lisatabelis: INSERT, tegelik UPDATE ja DELETE.
         FOR v_tabel,v_lause IN SELECT * FROM (VALUES
-            ('nutitelefon',format('INSERT INTO nutitelefon SELECT * FROM jsonb_populate_record(NULL::nutitelefon,%L::jsonb) ON CONFLICT DO NOTHING',v_telefon)),
+            ('nutitelefon',format('INSERT INTO nutitelefon (kaup_id,eesmine_kaamera_id,tagumine_kaamera_id,
+                sisemalu_id,diagonaal_id,protsessor_id,ekraani_resolutsioon_id,on_sormejalelugeja,on_veekindel)
+                SELECT n.kaup_id,n.eesmine_kaamera_id,n.tagumine_kaamera_id,n.sisemalu_id,n.diagonaal_id,
+                       n.protsessor_id,n.ekraani_resolutsioon_id,n.on_sormejalelugeja,n.on_veekindel
+                FROM jsonb_populate_record(NULL::nutitelefon,%L::jsonb) AS n ON CONFLICT DO NOTHING',v_telefon)),
             ('nutitelefon',format('UPDATE nutitelefon SET on_veekindel=NOT on_veekindel WHERE kaup_id=%s',v_id)),
             ('nutitelefon',format('DELETE FROM nutitelefon WHERE kaup_id=%s',v_id)),
             ('kauba_variant',format('INSERT INTO kauba_variant(kaup_id,varv_id) SELECT %s,varv_id FROM varv WHERE kood=''WHITE''',v_id)),
             ('kauba_variant',format('UPDATE kauba_variant SET varv_id=(SELECT varv_id FROM varv WHERE kood=''WHITE'') WHERE kaup_id=%s',v_id)),
             ('kauba_variant',format('DELETE FROM kauba_variant WHERE kaup_id=%s',v_id)),
-            ('kauba_kategooria_omamine',format('INSERT INTO kauba_kategooria_omamine SELECT %s,kauba_kategooria_id FROM kauba_kategooria WHERE kood=''MEESTELEFONID''',v_id)),
+            ('kauba_kategooria_omamine',format('INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT %s,kauba_kategooria_id FROM kauba_kategooria WHERE kood=''MEESTELEFONID''',v_id)),
             ('kauba_kategooria_omamine',format('UPDATE kauba_kategooria_omamine SET kauba_kategooria_id=(SELECT kauba_kategooria_id FROM kauba_kategooria WHERE kood=''MEESTELEFONID'') WHERE kaup_id=%s AND kauba_kategooria_id=(SELECT kauba_kategooria_id FROM kauba_kategooria WHERE kood=''KLASSIKALINE'')',v_id)),
             ('kauba_kategooria_omamine',format('DELETE FROM kauba_kategooria_omamine WHERE kaup_id=%s',v_id))
         ) AS a(tabel,lause) LOOP
@@ -272,7 +276,7 @@ BEGIN
         s.kauba_seisundi_liik_id,k.brand_id,k.registreerija_id,k.viimase_muutja_id
     FROM kaup k CROSS JOIN kauba_seisundi_liik s WHERE k.kauba_kood='APL001' AND s.kood=1
     RETURNING kaup_id INTO v_id;
-    INSERT INTO kauba_kategooria_omamine SELECT v_id,kauba_kategooria_id FROM kauba_kategooria WHERE kood='KLASSIKALINE';
+    INSERT INTO kauba_kategooria_omamine (kaup_id,kauba_kategooria_id) SELECT v_id,kauba_kategooria_id FROM kauba_kategooria WHERE kood='KLASSIKALINE';
     UPDATE kaup SET kauba_seisundi_liik_id=(SELECT kauba_seisundi_liik_id FROM kauba_seisundi_liik WHERE kood=2) WHERE kaup_id=v_id;
     PERFORM pg_temp.u9_viga(format('DELETE FROM kaup WHERE kaup_id=%s',v_id),'kaup_kustutamine');
     RAISE NOTICE 'Seisundeid kontrolliti koodide, mitte surrogaatvõtmete järgi';

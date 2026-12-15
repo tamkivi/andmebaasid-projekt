@@ -11,12 +11,12 @@ DECLARE
 BEGIN
     FOR v_tabel IN SELECT tablename FROM pg_tables WHERE schemaname='public'
     LOOP
-        EXECUTE format('INSERT INTO u6_enne SELECT ''andmed'',%L,'
+        EXECUTE format('INSERT INTO u6_enne (liik,nimi,sisu) SELECT ''andmed'',%L,'
             'jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.%I t',v_tabel,v_tabel);
     END LOOP;
     FOR v_tabel IN SELECT sequencename FROM pg_sequences WHERE schemaname='public'
     LOOP
-        EXECUTE format('INSERT INTO u6_enne SELECT ''arvujada'',%L,jsonb_build_array(last_value,log_cnt,is_called) FROM public.%I',v_tabel,v_tabel);
+        EXECUTE format('INSERT INTO u6_enne (liik,nimi,sisu) SELECT ''arvujada'',%L,jsonb_build_array(last_value,log_cnt,is_called) FROM public.%I',v_tabel,v_tabel);
     END LOOP;
 END;
 $salvesta$;

@@ -198,7 +198,7 @@ BEGIN
         SELECT attname INTO STRICT v_veerg FROM pg_attribute
             WHERE attrelid=to_regclass('public.'||v_vaade) AND attnum=1 AND NOT attisdropped;
         FOREACH v_lause IN ARRAY ARRAY[
-            format('INSERT INTO public.%I DEFAULT VALUES',v_vaade),
+            format('INSERT INTO public.%I (%I) VALUES (DEFAULT)',v_vaade,v_veerg),
             format('UPDATE public.%I SET %I=%I',v_vaade,v_veerg,v_veerg),
             format('DELETE FROM public.%I',v_vaade)] LOOP
             EXECUTE v_lause;

@@ -8,7 +8,7 @@ DECLARE
 BEGIN
     FOR v_tabel IN SELECT tablename FROM pg_tables WHERE schemaname='public'
     LOOP
-        EXECUTE format('INSERT INTO u5_sisu_enne SELECT %L,count(*),'
+        EXECUTE format('INSERT INTO u5_sisu_enne (tabel,ridu,sisu) SELECT %L,count(*),'
             'jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.%I AS t',v_tabel,v_tabel);
     END LOOP;
 END;
