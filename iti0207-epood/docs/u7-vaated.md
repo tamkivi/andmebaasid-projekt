@@ -4,7 +4,7 @@
 ülekandmine on veel tegemata.
 
 Ülesanne 7 nõuab vähemalt nelja sisukat, kommenteeritud ja testandmetel ridu tagastavat
-vaadet ning nende loomise, lugemise ja kustutamise lauseid. Siin on 12 lugemisvaadet.
+vaadet ning nende loomise, lugemise ja kustutamise lauseid. Siin on 13 lugemisvaadet.
 Kõik kasutavad turvabarjääri, nimetatud veerge ja pgApexi jaoks ORDER BY klauslit.
 Igal vaatel on INSERT-, UPDATE- ja DELETE-toimingud asendatud toimeta reegliga.
 Neid reegleid ei arvestata kauba seisundimuudatusi jõustavate reeglitena.
@@ -17,6 +17,7 @@ Neid reegleid ei arvestata kauba seisundimuudatusi jõustavate reeglitena.
 | `v_kaubad` | 8, OP8.1 | Iga kaup, ka lõpetatud; kategooriad ja variandid ei paljunda ridu |
 | `v_kauba_kategooriad` | 2, 4 ja 8, OP2.2 | Kauba ja kategooria seos koos kategooria tüübi nimetusega |
 | `v_kauba_variandid` | 2, 4 ja 8, OP2.4 | Kauba ja värvi seos |
+| `v_eemaldatavate_varvide_valikud` | Eemalda variant, OP10 | Üks kasutusel olev värv koos koodi ja kaupade arvuga |
 | `v_kaupade_detailid` | 4 ja 8, OP4.1 ja OP8.2; OP3.1, OP6.1 ja OP9.1 nimekirjad | Iga kaup koos telefoni omaduste, seisundi, brändi ja registreerimisandmetega |
 | `v_kaupade_koondaruanne` | 10, OP10.1 | Iga seisund, ka siis, kui selles pole kaupu |
 | `v_aktiivsed_kaubad` | 11, OP11.2 | Aktiivse kauba ja kategooria paar; kategooriata kaubal üks tühja kategooriaga rida |
@@ -133,6 +134,15 @@ INNER JOIN varv AS v USING (varv_id)
 ORDER BY k.kauba_kood,v.nimetus,v.kood;
 COMMENT ON VIEW v_kauba_variandid IS
     'Kauba halduri kauba vaatamise ja muutmise vormi värvivariandid, OP2.4. Sama kauba ja värvi paar esineb korra. Ainult lugemiseks.';
+
+CREATE OR REPLACE VIEW public.v_eemaldatavate_varvide_valikud WITH (security_barrier = true) AS
+SELECT v.varvi_kood,
+       v.varvi_nimetus || ' (' || v.varvi_kood || '), variante kaupadel: ' || count(*)::text AS varvi_valiku_nimetus
+FROM public.v_kauba_variandid AS v
+GROUP BY v.varvi_kood, v.varvi_nimetus
+ORDER BY v.varvi_nimetus, v.varvi_kood;
+COMMENT ON VIEW public.v_eemaldatavate_varvide_valikud IS 'Kasutusjuht Eemalda variant, OP10: valik värvi valimiseks, mis on praegu vähemalt ühe kauba variant. Iga värv esineb ühe korra ning nimetuses on näha, mitmel kaubal see värv on. Ainult lugemiseks.';
+REVOKE ALL ON TABLE public.v_eemaldatavate_varvide_valikud FROM PUBLIC;
 
 -- Detailvorm ei ühenda mitmeväärtuselisi kategooriaid ega värvivariante.
 CREATE VIEW v_kaupade_detailid
@@ -301,6 +311,10 @@ CREATE RULE r_v_kauba_variandid_update AS
 CREATE RULE r_v_kauba_variandid_delete AS
     ON DELETE TO v_kauba_variandid DO INSTEAD NOTHING;
 
+CREATE OR REPLACE RULE r_v_eemaldatavate_varvide_valikud_delete AS ON DELETE TO public.v_eemaldatavate_varvide_valikud DO INSTEAD NOTHING;
+CREATE OR REPLACE RULE r_v_eemaldatavate_varvide_valikud_insert AS ON INSERT TO public.v_eemaldatavate_varvide_valikud DO INSTEAD NOTHING;
+CREATE OR REPLACE RULE r_v_eemaldatavate_varvide_valikud_update AS ON UPDATE TO public.v_eemaldatavate_varvide_valikud DO INSTEAD NOTHING;
+
 CREATE RULE r_v_kaupade_detailid_insert AS
     ON INSERT TO v_kaupade_detailid DO INSTEAD NOTHING;
 
@@ -383,6 +397,7 @@ SELECT * FROM public.v_kaubad_muutmiseks;
 SELECT * FROM public.v_kaubad;
 SELECT * FROM public.v_kauba_kategooriad;
 SELECT * FROM public.v_kauba_variandid;
+SELECT * FROM public.v_eemaldatavate_varvide_valikud;
 SELECT * FROM public.v_kaupade_detailid;
 SELECT * FROM public.v_kaupade_koondaruanne;
 SELECT * FROM public.v_aktiivsed_kaubad;
@@ -408,25 +423,23 @@ parameetrina, mitte päringuteksti sisse liidetud kasutajasisendina.
 Uues eraldatud projektikeskkonnas laaditakse kõigepealt Ü5 andmed `run_u5.sql` abil,
 seejärel käivitatakse `05_views.sql`, `09_rutiinid.sql`, `14_statistics.sql` ja
 `16_rights.sql`. Viimane loob serveriülese rolli; olemasolevat samanimelist rolli ei
-muudeta pimesi. Rakenduserolli vaadete lugemisõigused on:
+muudeta pimesi. Ü7 vaadetest saab rakenduseroll lugeda viit.
 
 ```sql
-GRANT SELECT ON v_kaubad_muutmiseks,v_kaubad,v_kauba_kategooriad,v_kauba_variandid,
-    v_kaupade_detailid,v_kaupade_koondaruanne,v_aktiivsed_kaubad,
-    v_kategooriate_valikud,v_varvide_valikud,v_kaupade_kategooriate_loendid,
-    v_kaupade_kategooriate_pingeread,v_kaupade_json
-    TO epood_rakendus;
+GRANT SELECT ON TABLE public.v_eemaldatavate_varvide_valikud TO epood_rakendus;
+GRANT SELECT ON v_kaubad_muutmiseks,v_kauba_kategooriad,v_kauba_variandid,
+    v_varvide_valikud TO epood_rakendus;
 ```
 
 [tests/05_views.sql](../sql/tests/05_views.sql) säilitab senised kontrollid ning lisab
-kõigi 12 vaate olemasolu, kommentaaride, turvabarjääri, järjestuse, õigete veergude,
+kõigi 13 vaate olemasolu, kommentaaride, turvabarjääri, järjestuse, õigete veergude,
 vähemalt ühe tulemuse rea ning kolme toimeta muutmisreegli kontrollid. Võrreldakse
 kõigi 24 baastabeli sisu enne ja pärast vaadete kaudu tehtud muutmiskatseid.
 Piirjuhtude andmed pööratakse tagasi: kaubata seisund, telefonikirjeta ja kategooriata
 kaup, eri seisundid, pingerea viigid, nimede puuduvad osad ning suve- ja talveaeg.
 Kontrollitakse nii suletud kategooriat kui ka suletud tüüpi ja värvi.
 
-[tests/16_rights.sql](../sql/tests/16_rights.sql) loeb kõiki vaateid rakenduserollina ning
+[tests/16_rights.sql](../sql/tests/16_rights.sql) loeb rakenduserollile lubatud vaateid ning
 proovib nende kaudu lisamist, muutmist ja kustutamist. Baastabelite otseõigusi ega
 õiguste edasijagamist ei anta. [tests/run_all.sql](../sql/tests/run_all.sql) käivitab
 vaadete kontrolli ka pärast Ü5 korduvlaadimist. Õiguste test saab vajaliku välise
@@ -458,6 +471,7 @@ DROP VIEW v_varvide_valikud;
 DROP VIEW v_kaubad_muutmiseks;
 DROP VIEW v_kaubad;
 DROP VIEW v_kauba_kategooriad;
+DROP VIEW public.v_eemaldatavate_varvide_valikud;
 DROP VIEW v_kauba_variandid;
 ```
 

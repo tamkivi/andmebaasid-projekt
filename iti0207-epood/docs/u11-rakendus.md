@@ -80,6 +80,8 @@ Need sammud tuleb teha enda projekti andmebaasis. pgApexi metaandmebaasi
 2. Kui Ü10 pole veel paigaldatud, tee [Ü10 lisa](u10-tuvastamine.md) sammud.
    Kontrolli pgcrypto asukohta ja teadaoleva testkonto õiget ning valet parooli.
 3. Käivita `sql/09_1_rakenduse_liides.sql` objektide omanikuna pärast `09_rutiinid.sql`.
+   Kui eemaldatavate värvide vaade puudub, lisa failist `sql/05_views.sql` selle
+   vaate definitsioon, kommentaar, PUBLIC-i õiguste tagasivõtmine ja kolm reeglit.
 4. Olemasoleval paigaldusel käivita ainult järgmine Ü11 õiguste plokk.
    Kogu `16_rights.sql` uuesti ei käivitata, sest see loob juba olemasoleva rolli.
 5. Loo või kontrolli [Ü12 lisa](u12-viimistlus.md) järgi piiratud ühenduskasutaja
@@ -94,6 +96,7 @@ Need sammud tuleb teha enda projekti andmebaasis. pgApexi metaandmebaasi
 
 ```sql
 -- Rakenduse liides (Ü11).
+GRANT SELECT ON TABLE public.v_eemaldatavate_varvide_valikud TO epood_rakendus;
 GRANT SELECT ON public.v_ootel_kaubad,
     public.v_aktiivsed_kaubad_haldurile,
     public.v_kauba_muutmise_vorm,
@@ -349,14 +352,15 @@ column `valiku_nimetus`, lipik „Kategooria *”. Värvi lisamise allikas on
 `public.v_varvide_valikud`, Value column `varvi_kood`, Label column `varvi_nimetus`,
 lipik „Värv *”.
 
-Eemaldamisel kasuta kategooria valikuks `public.v_seotud_kategooriate_valikud`,
-Value column `kategooria_kood`, Label column `valiku_nimetus`; värvi jaoks
-`public.v_kauba_variandid`, Value column `varvi_kood`, Label column `varvi_nimetus`.
-Nii saab eemaldada ka vahepeal suletud väärtusega olemasoleva seose. Kategooria
-nimetuse juures on tüüp ja iga kategooria esineb valikus korra; värvivalik võib
-eri kaupade tõttu korduda. Loendid pole sõltuvad kaubavalikust. Vali eemaldatav
-paar aruande järgi; olematu paari eemaldamine annab NULL-i. Kui kooli versioon
-toetab sõltuvat valikut, seo see valitud kaubakoodiga ja testi ka suletud väärtust.
+Kategooria eemaldamisel kasuta vaadet `public.v_seotud_kategooriate_valikud`,
+väärtuseks `kategooria_kood` ja sildiks `valiku_nimetus`. Vormi „Eemalda variant”
+välja „Värv” allikas on `public.v_eemaldatavate_varvide_valikud`, väärtus
+`varvi_kood` ja silt `varvi_valiku_nimetus`. Iga kasutusel olev värv esineb
+ühe korra. Silt näitab värvi nimetust, koodi ja selle värviga kaupade arvu.
+Mõlemas loendis saab valida ka vahepeal suletud väärtusi. pgApex 3 ei toeta
+sõltuvaid rippmenüüsid, seega kauba valimine värviloendit ei piira. Vali paar
+lehe aruande järgi. Funktsioon `f_eemalda_kauba_variant` kontrollib paari
+olemasolu ja tagastab puuduva seose korral NULL-i.
 
 Kõigi nelja vormi tegija Default value on `&USERNAME&`, Is visible on FALSE,
 eeltäiteveerg puudub. Nuppude tekstid on vastavalt „Lisa kategooria”,

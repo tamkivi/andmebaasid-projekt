@@ -18,7 +18,7 @@ ka nende kutsutavate registreerimis- ja muutmisfunktsioonide käivitusõiguse.
 |---|---|---|
 | `v_kaubad_muutmiseks`, `v_kauba_muutmise_vorm`, `v_ootel_kaubad`, `v_aktiivsed_kaubad_haldurile` | SELECT säilib | Lehtede 4 ja 6–9 allikad ning kaubavalik. |
 | `v_kaupade_detailid_seostega` | SELECT säilib | Kõigi kaupade nimekiri ja detail lehtedel 2–3. |
-| `v_kauba_kategooriad`, `v_kauba_variandid`, `v_varvide_valikud`, `v_kategooriate_valikud_tyybiga`, `v_seotud_kategooriate_valikud` | SELECT säilib | Lehtede 10–11 seosed ja valikud. |
+| `v_kauba_kategooriad`, `v_kauba_variandid`, `v_eemaldatavate_varvide_valikud`, `v_varvide_valikud`, `v_kategooriate_valikud_tyybiga`, `v_seotud_kategooriate_valikud` | SELECT säilib | Lehtede 10–11 seosed ja valikud. |
 | `v_brandide_valikud`, `v_kaamerate_valikud`, `v_sisemalude_valikud`, `v_diagonaalide_valikud`, `v_protsessorite_valikud`, `v_ekraani_resolutsioonide_valikud` | SELECT säilib | Lehtede 5–6 aktiivsed tehnilised valikud. |
 | `v_kaupade_koondaruanne`, `v_aktiivsed_kaubad` | SELECT eemaldatud | Teiste töökohtade tegevused. |
 | `v_kaubad`, `v_kaupade_detailid`, `v_kaupade_kategooriate_loendid`, `v_kategooriate_valikud`, `v_kaupade_kategooriate_pingeread`, `v_kaupade_json` | SELECT eemaldatud | Ükski Ü11 leht neid otse ei kasuta. |
@@ -28,7 +28,7 @@ ka nende kutsutavate registreerimis- ja muutmisfunktsioonide käivitusõiguse.
 | `valine`, `laiendused`, välised tabelid ja välisserver | Juurdepääs keelatud | Laadimine ja laienduste otsekutsed pole rakenduse tegevused. |
 | Keel `plpgsql` ja laienduste funktsioonid | PUBLIC-i vaikeõigused eemaldatud | Rakendus ei loo plokke ega kutsu laiendusi otse. |
 
-Kokku jääb rollile 16 vaate lugemisõigus ja 12 funktsiooni käivitusõigus.
+Kokku jääb rollile 17 vaate lugemisõigus ja 12 funktsiooni käivitusõigus.
 Detailvaade töötab ka pärast selle alusvaadete otseõiguste eemaldamist;
 kontrollisin seda ühenduskasutajana.
 Testide DO-plokkidele antakse keeleõigus ainult tagasivõetava tehingu sees.
@@ -118,7 +118,7 @@ kommentaarid puuduvad; need tuleb ametliku kontrolli tulemustega koos üle vaada
    Parooli ei kirjuta faili ega käsurea argumenti. Ühendun uue kasutajana ja
    käivitan `tests/16_1_rakenduse_kasutaja.sql`, andes psql-i muutujaga
    `test_e_meil` kehtiva kaubahalduri aadressi. Test võtab proovikirje tagasi;
-   kood `USR012` peab enne olema vaba ja kõigis 16 loetavas vaates peab olema ridu.
+   kood `USR012` peab enne olema vaba ja kõigis 17 loetavas vaates peab olema ridu.
 3. Panen pgApexi rakenduse omadustesse Database username ja Database password
    uue ühenduskasutaja andmed. Käivitan „Refresh database objects” ja proovin
    kõiki Ü11 lehti. Avaliku lähtekoodi kataloogipäringud loevad skeeme, vaateid

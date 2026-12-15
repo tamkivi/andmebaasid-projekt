@@ -45,6 +45,15 @@ ORDER BY k.kauba_kood,v.nimetus,v.kood;
 COMMENT ON VIEW v_kauba_variandid IS
     'Kauba halduri kauba vaatamise ja muutmise vormi värvivariandid, OP2.4. Sama kauba ja värvi paar esineb korra. Ainult lugemiseks.';
 
+CREATE OR REPLACE VIEW public.v_eemaldatavate_varvide_valikud WITH (security_barrier = true) AS
+SELECT v.varvi_kood,
+       v.varvi_nimetus || ' (' || v.varvi_kood || '), variante kaupadel: ' || count(*)::text AS varvi_valiku_nimetus
+FROM public.v_kauba_variandid AS v
+GROUP BY v.varvi_kood, v.varvi_nimetus
+ORDER BY v.varvi_nimetus, v.varvi_kood;
+COMMENT ON VIEW public.v_eemaldatavate_varvide_valikud IS 'Kasutusjuht Eemalda variant, OP10: valik värvi valimiseks, mis on praegu vähemalt ühe kauba variant. Iga värv esineb ühe korra ning nimetuses on näha, mitmel kaubal see värv on. Ainult lugemiseks.';
+REVOKE ALL ON TABLE public.v_eemaldatavate_varvide_valikud FROM PUBLIC;
+
 -- Detailvorm ei ühenda mitmeväärtuselisi kategooriaid ega värvivariante.
 CREATE VIEW v_kaupade_detailid
     (kauba_kood,nimetus,brand_nimetus,seisundi_kood,seisundi_nimetus,hind,
@@ -211,6 +220,10 @@ CREATE RULE r_v_kauba_variandid_update AS
     ON UPDATE TO v_kauba_variandid DO INSTEAD NOTHING;
 CREATE RULE r_v_kauba_variandid_delete AS
     ON DELETE TO v_kauba_variandid DO INSTEAD NOTHING;
+
+CREATE OR REPLACE RULE r_v_eemaldatavate_varvide_valikud_delete AS ON DELETE TO public.v_eemaldatavate_varvide_valikud DO INSTEAD NOTHING;
+CREATE OR REPLACE RULE r_v_eemaldatavate_varvide_valikud_insert AS ON INSERT TO public.v_eemaldatavate_varvide_valikud DO INSTEAD NOTHING;
+CREATE OR REPLACE RULE r_v_eemaldatavate_varvide_valikud_update AS ON UPDATE TO public.v_eemaldatavate_varvide_valikud DO INSTEAD NOTHING;
 
 CREATE RULE r_v_kaupade_detailid_insert AS
     ON INSERT TO v_kaupade_detailid DO INSTEAD NOTHING;

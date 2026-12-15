@@ -62,7 +62,7 @@ BEGIN
         SELECT 1 FROM pg_catalog.pg_class AS t
         INNER JOIN pg_catalog.pg_namespace AS n ON n.oid=t.relnamespace
         WHERE n.nspname='public' AND t.relkind='v'
-          AND (has_table_privilege('epood_rakendus',t.oid,'SELECT') IS DISTINCT FROM (t.relname=ANY(ARRAY['v_kaubad_muutmiseks','v_kauba_kategooriad','v_kauba_variandid','v_varvide_valikud','v_ootel_kaubad','v_aktiivsed_kaubad_haldurile','v_kauba_muutmise_vorm','v_brandide_valikud','v_kaamerate_valikud','v_sisemalude_valikud','v_diagonaalide_valikud','v_protsessorite_valikud','v_ekraani_resolutsioonide_valikud','v_kategooriate_valikud_tyybiga','v_kaupade_detailid_seostega','v_seotud_kategooriate_valikud']))
+          AND (has_table_privilege('epood_rakendus',t.oid,'SELECT') IS DISTINCT FROM (t.relname=ANY(ARRAY['v_kaubad_muutmiseks','v_kauba_kategooriad','v_kauba_variandid','v_eemaldatavate_varvide_valikud','v_varvide_valikud','v_ootel_kaubad','v_aktiivsed_kaubad_haldurile','v_kauba_muutmise_vorm','v_brandide_valikud','v_kaamerate_valikud','v_sisemalude_valikud','v_diagonaalide_valikud','v_protsessorite_valikud','v_ekraani_resolutsioonide_valikud','v_kategooriate_valikud_tyybiga','v_kaupade_detailid_seostega','v_seotud_kategooriate_valikud']))
                OR has_table_privilege('epood_rakendus',t.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
                OR has_table_privilege('epood_rakendus',t.oid,'SELECT WITH GRANT OPTION'))
     ) THEN
@@ -125,7 +125,7 @@ DECLARE
 BEGIN
     FOR v_vaade IN SELECT c.oid,c.relname FROM pg_class AS c
         INNER JOIN pg_namespace AS n ON n.oid=c.relnamespace
-        WHERE n.nspname='public' AND c.relkind='v' AND c.relname=ANY(ARRAY['v_kaubad_muutmiseks','v_kauba_kategooriad','v_kauba_variandid','v_varvide_valikud','v_ootel_kaubad','v_aktiivsed_kaubad_haldurile','v_kauba_muutmise_vorm','v_brandide_valikud','v_kaamerate_valikud','v_sisemalude_valikud','v_diagonaalide_valikud','v_protsessorite_valikud','v_ekraani_resolutsioonide_valikud','v_kategooriate_valikud_tyybiga','v_kaupade_detailid_seostega','v_seotud_kategooriate_valikud'])
+        WHERE n.nspname='public' AND c.relkind='v' AND c.relname=ANY(ARRAY['v_kaubad_muutmiseks','v_kauba_kategooriad','v_kauba_variandid','v_eemaldatavate_varvide_valikud','v_varvide_valikud','v_ootel_kaubad','v_aktiivsed_kaubad_haldurile','v_kauba_muutmise_vorm','v_brandide_valikud','v_kaamerate_valikud','v_sisemalude_valikud','v_diagonaalide_valikud','v_protsessorite_valikud','v_ekraani_resolutsioonide_valikud','v_kategooriate_valikud_tyybiga','v_kaupade_detailid_seostega','v_seotud_kategooriate_valikud'])
     LOOP
         EXECUTE format('SELECT count(*) FROM public.%I',v_vaade.relname) INTO v_ridu;
         IF v_ridu<1 THEN RAISE EXCEPTION 'Rakenduseroll ei saa lugeda vaadet %',v_vaade.relname; END IF;

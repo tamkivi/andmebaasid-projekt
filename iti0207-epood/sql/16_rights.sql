@@ -127,6 +127,7 @@ GRANT EXECUTE ON FUNCTION f_unusta_kaup(character varying, character varying) TO
 GRANT EXECUTE ON FUNCTION public.f_on_kaubahaldur(text, text) TO epood_rakendus;
 
 -- Rakenduse liides (Ü11).
+GRANT SELECT ON TABLE public.v_eemaldatavate_varvide_valikud TO epood_rakendus;
 GRANT SELECT ON public.v_ootel_kaubad,
     public.v_aktiivsed_kaubad_haldurile,
     public.v_kauba_muutmise_vorm,

@@ -126,6 +126,7 @@ DROP VIEW v_varvide_valikud;
 DROP VIEW v_kaubad_muutmiseks;
 DROP VIEW v_kaubad;
 DROP VIEW v_kauba_kategooriad;
+DROP VIEW public.v_eemaldatavate_varvide_valikud;
 DROP VIEW v_kauba_variandid;
 
 -- Tabelid eemaldatakse viitavatest tabelitest viidatud tabelite suunas.

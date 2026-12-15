@@ -55,17 +55,31 @@ BEGIN
         INSERT INTO public.kauba_kategooria_omamine (kaup_id,kauba_kategooria_id)
             SELECT k.kaup_id,c.kauba_kategooria_id FROM public.kaup AS k CROSS JOIN public.kauba_kategooria AS c WHERE k.kauba_kood='ABC001' AND c.kood IN ('KODU','TOO');
         INSERT INTO public.kauba_variant (kaup_id,varv_id)
-            SELECT k.kaup_id,v.varv_id FROM public.kaup AS k CROSS JOIN public.varv AS v WHERE k.kauba_kood='ABC001' AND v.kood IN ('MUST','VALGE');
+            SELECT k.kaup_id,v.varv_id FROM public.kaup AS k CROSS JOIN public.varv AS v
+            WHERE (k.kauba_kood='ABC001' AND v.kood IN ('MUST','VALGE'))
+               OR (k.kauba_kood='ABC003' AND v.kood='MUST');
         IF (SELECT count(*) FROM public.v_kaubad WHERE kauba_kood LIKE 'ABC00%')<>4
             OR (SELECT count(DISTINCT kauba_kood) FROM public.v_kaubad WHERE kauba_kood LIKE 'ABC00%')<>4
             OR (SELECT count(*) FROM public.v_kaubad_muutmiseks WHERE kauba_kood LIKE 'ABC00%')<>2
             OR EXISTS (SELECT 1 FROM public.v_kaubad_muutmiseks WHERE kauba_kood LIKE 'ABC00%' AND kauba_kood NOT IN ('ABC001','ABC003'))
             OR (SELECT count(*) FROM public.v_kauba_kategooriad WHERE kauba_kood LIKE 'ABC00%')<>2
-            OR (SELECT count(*) FROM public.v_kauba_variandid WHERE kauba_kood LIKE 'ABC00%')<>2
+            OR (SELECT count(*) FROM public.v_kauba_variandid WHERE kauba_kood LIKE 'ABC00%')<>3
             OR NOT EXISTS (SELECT 1 FROM public.v_kaubad WHERE kauba_kood='ABC004' AND brand_nimetus='Kontrollbränd' AND seisundi_nimetus='Lõpetatud') THEN
             RAISE EXCEPTION USING ERRCODE='XX000', MESSAGE='Vale vaate sisu',
                 DETAIL='Seisundite, seoste või korduste käsitlus ei vasta lähteandmetele.',
                 HINT='Kontrolli ühendamisi ja seisundikoodide kasutust.';
+        END IF;
+        IF (SELECT count(*) FROM public.v_eemaldatavate_varvide_valikud)
+                <> (SELECT count(DISTINCT varvi_kood) FROM public.v_kauba_variandid)
+            OR EXISTS (SELECT varvi_kood FROM public.v_eemaldatavate_varvide_valikud
+                GROUP BY varvi_kood HAVING count(*)>1)
+            OR EXISTS (SELECT varvi_kood FROM public.v_kauba_variandid
+                EXCEPT SELECT varvi_kood FROM public.v_eemaldatavate_varvide_valikud)
+            OR NOT EXISTS (SELECT 1 FROM public.v_eemaldatavate_varvide_valikud
+                WHERE varvi_kood='MUST' AND varvi_valiku_nimetus='Katsemust (MUST), variante kaupadel: 2')
+            OR NOT EXISTS (SELECT 1 FROM public.v_eemaldatavate_varvide_valikud
+                WHERE varvi_kood='VALGE' AND varvi_valiku_nimetus='Katsevalge (VALGE), variante kaupadel: 1') THEN
+            RAISE EXCEPTION 'Värvivalikus peab iga kasutatud värv esinema üks kord koos koodi ja kaupade arvuga';
         END IF;
         FOR v_vaade IN SELECT unnest(ARRAY['v_kaubad_muutmiseks','v_kaubad','v_kauba_kategooriad','v_kauba_variandid'])
         LOOP
@@ -85,7 +99,7 @@ BEGIN
         END LOOP;
         IF (SELECT count(*) FROM public.kaup WHERE kauba_kood LIKE 'ABC00%')<>4 OR EXISTS (SELECT 1 FROM public.kaup WHERE kauba_kood='XYZ001')
             OR (SELECT count(*) FROM public.kauba_kategooria_omamine WHERE kaup_id IN (SELECT kaup_id FROM public.kaup WHERE kauba_kood LIKE 'ABC00%'))<>2
-            OR (SELECT count(*) FROM public.kauba_variant WHERE kaup_id IN (SELECT kaup_id FROM public.kaup WHERE kauba_kood LIKE 'ABC00%'))<>2 THEN
+            OR (SELECT count(*) FROM public.kauba_variant WHERE kaup_id IN (SELECT kaup_id FROM public.kaup WHERE kauba_kood LIKE 'ABC00%'))<>3 THEN
             RAISE EXCEPTION USING ERRCODE='XX000', MESSAGE='Lugemisvaate kõrvalmõju',
                 DETAIL='Baastabelite read peavad jääma samaks.', HINT='Kontrolli muutmisreeglite sisu.';
         END IF;
@@ -108,6 +122,7 @@ DECLARE
         'v_kaupade_detailid','v_kaupade_koondaruanne','v_aktiivsed_kaubad',
         'v_kategooriate_valikud','v_varvide_valikud','v_kaupade_kategooriate_loendid',
         'v_kaupade_kategooriate_pingeread','v_kaupade_json',
+        'v_eemaldatavate_varvide_valikud',
         'v_ootel_kaubad',
         'v_aktiivsed_kaubad_haldurile',
         'v_kauba_muutmise_vorm',
@@ -128,7 +143,7 @@ DECLARE
 BEGIN
     IF (SELECT count(*) FROM pg_class AS c INNER JOIN pg_namespace AS n ON n.oid=c.relnamespace
         WHERE n.nspname='public' AND c.relkind='v')<>cardinality(v_nimed) THEN
-        RAISE EXCEPTION 'Avalikus liideses peab olema täpselt 24 kavandatud vaadet';
+        RAISE EXCEPTION 'Avalikus liideses peab olema täpselt 25 kavandatud vaadet';
     END IF;
     FOREACH v_vaade IN ARRAY v_nimed LOOP
         v_oid:=to_regclass('public.'||v_vaade);

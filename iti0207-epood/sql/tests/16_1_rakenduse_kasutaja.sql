@@ -24,6 +24,12 @@ SELECT count(*)>=1 AS korras FROM public.v_kauba_variandid \gset
     \echo Vaade v_kauba_variandid ei tagastanud ridu
     \quit 1
 \endif
+SELECT count(*)>=1 AS korras FROM public.v_eemaldatavate_varvide_valikud \gset
+\if :korras
+\else
+    \echo Vaade v_eemaldatavate_varvide_valikud ei tagastanud ridu
+    \quit 1
+\endif
 SELECT count(*)>=1 AS korras FROM public.v_varvide_valikud \gset
 \if :korras
 \else
