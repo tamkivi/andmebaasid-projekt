@@ -19,14 +19,18 @@ BEGIN
     FOREACH v_sisend IN ARRAY ARRAY[$s$' OR '1'='1$s$,
         $s$'; DROP TABLE kaup; --$s$,$s$<script>alert(1)</script>$s$]
     LOOP
-        IF public.f_on_kaubahaldur(v_sisend,v_sisend) IS DISTINCT FROM FALSE
-            OR public.f_on_kaubahaldur(current_setting('epood.turva_e_meil'),v_sisend) IS DISTINCT FROM FALSE THEN
+        IF public.f_on_kaubahaldur(p_kasutajanimi => v_sisend,p_parool => v_sisend) IS DISTINCT FROM FALSE
+            OR public.f_on_kaubahaldur(p_kasutajanimi => current_setting('epood.turva_e_meil'),p_parool => v_sisend) IS DISTINCT FROM FALSE THEN
             RAISE EXCEPTION 'Sisend ei tohi anda sisselogimisõigust';
         END IF;
         v_nr:=v_nr+1; v_kood:='SEC00'||v_nr;
-        IF public.f_registreeri_nutitelefon_vormist(v_kood,v_sisend,899,v_sisend,
-            NULL,current_setting('epood.turva_e_meil')::varchar,'APPLE',NULL,NULL,
-            12,48,256,6.1,'A16','2556x1179') IS DISTINCT FROM v_kood THEN
+        IF public.f_registreeri_nutitelefon_vormist(
+            p_kauba_kood => v_kood, p_nimetus => v_sisend, p_hind => 899, p_kirjeldus => v_sisend,
+            p_pildi_aadress => NULL, p_e_meil => current_setting('epood.turva_e_meil')::varchar,
+            p_brandi_kood => 'APPLE', p_on_veekindel => NULL, p_on_sormejalelugeja => NULL,
+            p_kaamera_kood_eesmine => 12, p_kaamera_kood_tagumine => 48, p_sisemalu_kood => 256,
+            p_diagonaali_kood => 6.1, p_protsessori_kood => 'A16',
+            p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM v_kood THEN
             RAISE EXCEPTION 'Teksti registreerimise kontroll ebaõnnestus';
         END IF;
         IF NOT EXISTS (SELECT 1 FROM public.v_kaupade_detailid_seostega

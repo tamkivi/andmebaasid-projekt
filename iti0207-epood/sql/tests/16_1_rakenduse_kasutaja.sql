@@ -108,15 +108,19 @@ SELECT count(*)>=1 AS korras FROM public.v_seotud_kategooriate_valikud \gset
     \echo Vaade v_seotud_kategooriate_valikud ei tagastanud ridu
     \quit 1
 \endif
-SELECT public.f_on_kaubahaldur('puuduv@example.invalid','vale-naidis') IS FALSE AS korras \gset
+SELECT public.f_on_kaubahaldur(p_kasutajanimi => 'puuduv@example.invalid',p_parool => 'vale-naidis') IS FALSE AS korras \gset
 \if :korras
 \else
     \quit 1
 \endif
 BEGIN;
-SELECT public.f_registreeri_nutitelefon_vormist('USR012','Ühenduskasutaja kontrolltelefon',899,
-    'Tagasivõetav ühenduse kontroll.',NULL,:'test_e_meil','APPLE',NULL,NULL,
-    12,48,256,6.1,'A16','2556x1179')='USR012' AS korras \gset
+SELECT public.f_registreeri_nutitelefon_vormist(
+    p_kauba_kood => 'USR012', p_nimetus => 'Ühenduskasutaja kontrolltelefon', p_hind => 899,
+    p_kirjeldus => 'Tagasivõetav ühenduse kontroll.', p_pildi_aadress => NULL,
+    p_e_meil => :'test_e_meil', p_brandi_kood => 'APPLE', p_on_veekindel => NULL,
+    p_on_sormejalelugeja => NULL, p_kaamera_kood_eesmine => 12, p_kaamera_kood_tagumine => 48,
+    p_sisemalu_kood => 256, p_diagonaali_kood => 6.1, p_protsessori_kood => 'A16',
+    p_ekraani_resolutsiooni_kood => '2556x1179')='USR012' AS korras \gset
 \if :korras
 \else
     \quit 1
@@ -228,7 +232,7 @@ SELECT :'keeld'='42501' AS korras \gset
     \quit 1
 \endif
 \set ON_ERROR_STOP off
-SELECT public.f_lopeta_kaup('USR012','puuduv@example.invalid');
+SELECT public.f_lopeta_kaup(p_kauba_kood => 'USR012',p_e_meil => 'puuduv@example.invalid');
 \set keeld :SQLSTATE
 \set ON_ERROR_STOP on
 SELECT :'keeld'='42501' AS korras \gset
@@ -238,7 +242,7 @@ SELECT :'keeld'='42501' AS korras \gset
     \quit 1
 \endif
 \set ON_ERROR_STOP off
-SELECT public.f_leia_tootaja('puuduv@example.invalid','KAUBAHALDUR');
+SELECT public.f_leia_tootaja(p_e_meil => 'puuduv@example.invalid',p_rolli_kood => 'KAUBAHALDUR');
 \set keeld :SQLSTATE
 \set ON_ERROR_STOP on
 SELECT :'keeld'='42501' AS korras \gset

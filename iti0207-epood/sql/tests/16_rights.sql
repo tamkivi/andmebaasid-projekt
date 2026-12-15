@@ -64,7 +64,9 @@ BEGIN
         WHERE n.nspname='public' AND t.relkind='v'
           AND (has_table_privilege('epood_rakendus',t.oid,'SELECT') IS DISTINCT FROM (t.relname=ANY(ARRAY['v_kaubad_muutmiseks','v_kauba_kategooriad','v_kauba_variandid','v_eemaldatavate_varvide_valikud','v_varvide_valikud','v_ootel_kaubad','v_aktiivsed_kaubad_haldurile','v_kauba_muutmise_vorm','v_brandide_valikud','v_kaamerate_valikud','v_sisemalude_valikud','v_diagonaalide_valikud','v_protsessorite_valikud','v_ekraani_resolutsioonide_valikud','v_kategooriate_valikud_tyybiga','v_kaupade_detailid_seostega','v_seotud_kategooriate_valikud']))
                OR has_table_privilege('epood_rakendus',t.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-               OR has_table_privilege('epood_rakendus',t.oid,'SELECT WITH GRANT OPTION'))
+               OR has_table_privilege('epood_rakendus',t.oid,'SELECT WITH GRANT OPTION')
+               OR EXISTS (SELECT 1 FROM aclexplode(coalesce(t.relacl,acldefault('r',t.relowner))) AS a
+                   WHERE a.grantee=0))
     ) THEN
         RAISE EXCEPTION USING ERRCODE='XX000', MESSAGE='Vale vaateõigus',
             DETAIL='Vaadete SELECT peab olema lubatud ilma õiguste edasijagamise ja muutmisõiguseta.',
@@ -105,10 +107,10 @@ $sisend$;
 SET LOCAL ROLE epood_rakendus;
 DO $tuvastamine$
 BEGIN
-    IF public.f_on_kaubahaldur(current_setting('epood.kontroll_e_meil'),
-            current_setting('epood.kontroll_parool')) IS DISTINCT FROM TRUE
-        OR public.f_on_kaubahaldur(current_setting('epood.kontroll_e_meil'),
-            'vale-naidis') IS DISTINCT FROM FALSE THEN
+    IF public.f_on_kaubahaldur(p_kasutajanimi => current_setting('epood.kontroll_e_meil'),
+            p_parool => current_setting('epood.kontroll_parool')) IS DISTINCT FROM TRUE
+        OR public.f_on_kaubahaldur(p_kasutajanimi => current_setting('epood.kontroll_e_meil'),
+            p_parool => 'vale-naidis') IS DISTINCT FROM FALSE THEN
         RAISE EXCEPTION 'Rakenduseroll peab saama tuvastada õige ja vale parooli';
     END IF;
 END;
@@ -142,11 +144,11 @@ BEGIN
         END LOOP;
     END LOOP;
     FOR v_lause IN SELECT unnest(ARRAY[
-        'SELECT count(*) FROM public.f_leia_tootaja(p_e_meil:=''puuduv@example.invalid'',p_rolli_kood:=''KAUBAHALDUR'')',
+        'SELECT count(*) FROM public.f_leia_tootaja(p_e_meil => ''puuduv@example.invalid'',p_rolli_kood => ''KAUBAHALDUR'')',
         'SELECT count(*) FROM valine.riik_sisend',
         'SELECT count(*) FROM valine.isik_sisend',
         'CREATE TABLE valine.keelatud (kood integer)',
-        'SELECT public.f_lopeta_kaup(''APP001'',''puuduv@example.invalid'')',
+        'SELECT public.f_lopeta_kaup(p_kauba_kood => ''APP001'',p_e_meil => ''puuduv@example.invalid'')',
         'SELECT count(*) FROM public.v_kaubad',
         'SELECT count(*) FROM public.v_kaupade_detailid',
         'SELECT count(*) FROM public.v_kaupade_koondaruanne',
@@ -190,50 +192,50 @@ DECLARE
     v_juhataja varchar:=current_setting('epood.kontroll_juhataja');
     v_ver text;
 BEGIN
-    IF f_registreeri_nutitelefon(p_kauba_kood:='APP001',p_nimetus:='Rakenduse kontrolltelefon',p_hind:=899::numeric,
-            p_kirjeldus:='Rakenduserolli kaudu hallatav telefoni kontrollkirje.',
-            p_pildi_aadress:=NULL::varchar,p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',
-            p_on_veekindel:=TRUE,p_on_sormejalelugeja:=FALSE,
-            p_kaamera_kood_eesmine:=12.0::numeric,p_kaamera_kood_tagumine:=48.0::numeric,
-            p_sisemalu_kood:=256::integer,p_diagonaali_kood:=6.1::numeric,
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM 'APP001' THEN
+    IF f_registreeri_nutitelefon(p_kauba_kood => 'APP001',p_nimetus => 'Rakenduse kontrolltelefon',p_hind => 899::numeric,
+            p_kirjeldus => 'Rakenduserolli kaudu hallatav telefoni kontrollkirje.',
+            p_pildi_aadress => NULL::varchar,p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',
+            p_on_veekindel => TRUE,p_on_sormejalelugeja => FALSE,
+            p_kaamera_kood_eesmine => 12.0::numeric,p_kaamera_kood_tagumine => 48.0::numeric,
+            p_sisemalu_kood => 256::integer,p_diagonaali_kood => 6.1::numeric,
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM 'APP001' THEN
         RAISE EXCEPTION 'Rakenduseroll ei saanud telefoni registreerida';
     END IF;
-    IF f_lisa_kaup_kategooriasse(p_kauba_kood:='APP001',
-            p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP001'
-        OR f_lisa_kauba_variant(p_kauba_kood:='APP001',
-            p_varv_kood:='WHITE',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP001' THEN
+    IF f_lisa_kaup_kategooriasse(p_kauba_kood => 'APP001',
+            p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP001'
+        OR f_lisa_kauba_variant(p_kauba_kood => 'APP001',
+            p_varv_kood => 'WHITE',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP001' THEN
         RAISE EXCEPTION 'Rakenduseroll ei saanud seoseid lisada';
     END IF;
     SELECT xmin::text INTO v_ver FROM v_kaubad_muutmiseks WHERE kauba_kood='APP001';
-    IF f_muuda_kaup(p_ver:=v_ver,p_kauba_kood_vana:='APP001',p_kauba_kood_uus:='APP001',
-            p_nimetus:='Rakenduse kontrolltelefon',p_hind:=899::numeric,
-            p_kirjeldus:='Rakenduserolli kaudu hallatav telefoni kontrollkirje.',
-            p_pildi_aadress:=NULL::varchar,p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',
-            p_on_veekindel:=TRUE,p_on_sormejalelugeja:=FALSE,
-            p_kaamera_kood_eesmine:=12.0::numeric,p_kaamera_kood_tagumine:=48.0::numeric,
-            p_sisemalu_kood:=256::integer,p_diagonaali_kood:=6.1::numeric,
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM 'APP001' THEN
+    IF f_muuda_kaup(p_ver => v_ver,p_kauba_kood_vana => 'APP001',p_kauba_kood_uus => 'APP001',
+            p_nimetus => 'Rakenduse kontrolltelefon',p_hind => 899::numeric,
+            p_kirjeldus => 'Rakenduserolli kaudu hallatav telefoni kontrollkirje.',
+            p_pildi_aadress => NULL::varchar,p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',
+            p_on_veekindel => TRUE,p_on_sormejalelugeja => FALSE,
+            p_kaamera_kood_eesmine => 12.0::numeric,p_kaamera_kood_tagumine => 48.0::numeric,
+            p_sisemalu_kood => 256::integer,p_diagonaali_kood => 6.1::numeric,
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM 'APP001' THEN
         RAISE EXCEPTION 'Rakenduseroll ei saanud telefoni muuta';
     END IF;
-    IF f_aktiveeri_kaup(p_kauba_kood:='APP001',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP001'
-        OR f_muuda_kaup_mitteaktiivseks(p_kauba_kood:='APP001',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP001' THEN
+    IF f_aktiveeri_kaup(p_kauba_kood => 'APP001',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP001'
+        OR f_muuda_kaup_mitteaktiivseks(p_kauba_kood => 'APP001',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP001' THEN
         RAISE EXCEPTION 'Rakenduseroll ei saanud lubatud seisundimuudatusi teha';
     END IF;
-    IF f_eemalda_kaup_kategooriast(p_kauba_kood:='APP001',
-            p_kauba_kategooria_kood:='MEESTELEFONID',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP001'
-        OR f_eemalda_kauba_variant(p_kauba_kood:='APP001',
-            p_varv_kood:='WHITE',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP001' THEN
+    IF f_eemalda_kaup_kategooriast(p_kauba_kood => 'APP001',
+            p_kauba_kategooria_kood => 'MEESTELEFONID',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP001'
+        OR f_eemalda_kauba_variant(p_kauba_kood => 'APP001',
+            p_varv_kood => 'WHITE',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP001' THEN
         RAISE EXCEPTION 'Rakenduseroll ei saanud seoseid eemaldada';
     END IF;
-    IF f_registreeri_nutitelefon(p_kauba_kood:='APP002',p_nimetus:='Teine kontrolltelefon',p_hind:=899::numeric,
-            p_kirjeldus:='Rakenduserolli kaudu hallatav telefoni kontrollkirje.',
-            p_pildi_aadress:=NULL::varchar,p_e_meil:=v_e_meil,p_brandi_kood:='APPLE',
-            p_on_veekindel:=TRUE,p_on_sormejalelugeja:=FALSE,
-            p_kaamera_kood_eesmine:=12.0::numeric,p_kaamera_kood_tagumine:=48.0::numeric,
-            p_sisemalu_kood:=256::integer,p_diagonaali_kood:=6.1::numeric,
-            p_protsessori_kood:='A16',p_ekraani_resolutsiooni_kood:='2556x1179') IS DISTINCT FROM 'APP002'
-        OR f_unusta_kaup(p_kauba_kood:='APP002',p_e_meil:=v_e_meil) IS DISTINCT FROM 'APP002' THEN
+    IF f_registreeri_nutitelefon(p_kauba_kood => 'APP002',p_nimetus => 'Teine kontrolltelefon',p_hind => 899::numeric,
+            p_kirjeldus => 'Rakenduserolli kaudu hallatav telefoni kontrollkirje.',
+            p_pildi_aadress => NULL::varchar,p_e_meil => v_e_meil,p_brandi_kood => 'APPLE',
+            p_on_veekindel => TRUE,p_on_sormejalelugeja => FALSE,
+            p_kaamera_kood_eesmine => 12.0::numeric,p_kaamera_kood_tagumine => 48.0::numeric,
+            p_sisemalu_kood => 256::integer,p_diagonaali_kood => 6.1::numeric,
+            p_protsessori_kood => 'A16',p_ekraani_resolutsiooni_kood => '2556x1179') IS DISTINCT FROM 'APP002'
+        OR f_unusta_kaup(p_kauba_kood => 'APP002',p_e_meil => v_e_meil) IS DISTINCT FROM 'APP002' THEN
         RAISE EXCEPTION 'Rakenduseroll ei saanud ootel kaupa unustada';
     END IF;
 END;
