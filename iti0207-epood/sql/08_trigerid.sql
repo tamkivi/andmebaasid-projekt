@@ -340,6 +340,34 @@ FOR EACH STATEMENT
 EXECUTE FUNCTION public.f_trig_keela_truncate();
 COMMENT ON TRIGGER trig_kauba_variant_truncate ON public.kauba_variant IS 'TRUNCATE on keelatud; kustutamisel tuleb läbida kauba seisundi kontroll.';
 
+CREATE FUNCTION public.f_trig_isikukood() RETURNS trigger
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, pg_temp AS $f$
+DECLARE v_viga boolean;
+BEGIN
+ IF TG_TABLE_NAME='isik' THEN
+   PERFORM 1 FROM public.riik WHERE riik_id=NEW.riik_id FOR SHARE;
+   v_viga := EXISTS (SELECT 1 FROM public.riik WHERE riik_id=NEW.riik_id AND kood='EST') AND NEW.isikukood COLLATE "C" !~ '^[0-9]{11}$';
+ ELSE
+   v_viga := NEW.kood='EST' AND EXISTS (
+     SELECT 1 FROM public.isik WHERE riik_id=NEW.riik_id
+     AND isikukood COLLATE "C" !~ '^[0-9]{11}$');
+ END IF;
+ IF v_viga THEN
+   RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Eesti isikukood peab olema 11-kohaline.',
+   DETAIL='Koodis peab olema täpselt 11 numbrit.', HINT='Kontrolli koodi ja väljaandjariiki.',
+   COLUMN='isikukood', SCHEMA='public', TABLE='isik', CONSTRAINT='ck_isik_est_kood';
+ END IF;
+ RETURN NEW;
+END;
+$f$;
+COMMENT ON FUNCTION public.f_trig_isikukood() IS 'Kontrollib Eesti isikukoodi pikkust ja märgistikku ka riigikoodi muutmisel.';
+CREATE OR REPLACE TRIGGER trig_isik_est BEFORE INSERT OR UPDATE OF isikukood,riik_id
+ ON public.isik FOR EACH ROW EXECUTE FUNCTION public.f_trig_isikukood();
+CREATE OR REPLACE TRIGGER trig_riik_est BEFORE UPDATE OF kood
+ ON public.riik FOR EACH ROW EXECUTE FUNCTION public.f_trig_isikukood();
+COMMENT ON TRIGGER trig_isik_est ON public.isik IS 'Eesti isikukoodis on täpselt 11 numbrit.';
+COMMENT ON TRIGGER trig_riik_est ON public.riik IS 'Riigikoodi muudatus peab säilitama isikukoodide vastavuse.';
+
 -- Trigerifunktsioone käivitavad trigerid, mitte rakendus otse.
 REVOKE ALL ON FUNCTION public.f_trig_kaup_algseisund() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.f_trig_kaup_seisundimuudatus() FROM PUBLIC;
@@ -351,5 +379,6 @@ REVOKE ALL ON FUNCTION public.f_trig_kaup_reg_andmed() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.f_trig_viimase_muutm_aeg() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.f_trig_kaup_aktiivne_seisund() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.f_trig_keela_truncate() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.f_trig_isikukood() FROM PUBLIC;
 
 COMMIT;

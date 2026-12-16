@@ -2,19 +2,19 @@
 \set ON_ERROR_STOP on
 START TRANSACTION;
 INSERT INTO public.isik (isikukood,e_meil,riik_id,isiku_seisundi_liik_id,synni_kp,eesnimi)
-    SELECT 'U11NAIDE','u11-naide@example.invalid',r.riik_id,s.isiku_seisundi_liik_id,
+    SELECT '50001010002','u11-naide@example.invalid',r.riik_id,s.isiku_seisundi_liik_id,
         DATE '2000-01-01','Näidis' FROM public.riik AS r
     CROSS JOIN public.isiku_seisundi_liik AS s WHERE r.kood='EST' AND s.kood='EL';
 INSERT INTO public.kasutajakonto (isik_id,parool)
     SELECT isik_id,laiendused.crypt('naidis-u11-parool',laiendused.gen_salt('bf',12))
-    FROM public.isik WHERE isikukood='U11NAIDE';
+    FROM public.isik WHERE isikukood='50001010002';
 INSERT INTO public.tootaja (isik_id,tootaja_seisundi_liik_id)
     SELECT i.isik_id,s.tootaja_seisundi_liik_id FROM public.isik AS i
-    CROSS JOIN public.tootaja_seisundi_liik AS s WHERE i.isikukood='U11NAIDE' AND s.kood='TO';
+    CROSS JOIN public.tootaja_seisundi_liik AS s WHERE i.isikukood='50001010002' AND s.kood='TO';
 INSERT INTO public.tootaja_rolli_omamine (tootaja_id,tootaja_roll_id,alguse_aeg)
     SELECT t.tootaja_id,r.tootaja_roll_id,date_trunc('second',CURRENT_TIMESTAMP)
     FROM public.tootaja AS t JOIN public.isik AS i USING (isik_id)
-    CROSS JOIN public.tootaja_roll AS r WHERE i.isikukood='U11NAIDE' AND r.kood='KAUBAHALDUR';
+    CROSS JOIN public.tootaja_roll AS r WHERE i.isikukood='50001010002' AND r.kood='KAUBAHALDUR';
 -- Ainult tagasivõetava testi DO-plokkide jaoks.
 GRANT USAGE ON LANGUAGE plpgsql TO epood_rakendus;
 SET LOCAL ROLE epood_rakendus;

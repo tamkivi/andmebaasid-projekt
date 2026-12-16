@@ -31,6 +31,8 @@ DROP TRIGGER trig_kauba_variant_muutmine ON public.kauba_variant;
 DROP TRIGGER trig_kaup_reg_andmed ON public.kaup;
 DROP TRIGGER trig_kaup_viimase_muutm_aeg ON public.kaup;
 DROP TRIGGER trig_isik_viimase_muutm_aeg ON public.isik;
+DROP TRIGGER trig_isik_est ON public.isik;
+DROP TRIGGER trig_riik_est ON public.riik;
 DROP TRIGGER trig_kaup_aktiivne_algseisund ON public.kaup;
 DROP TRIGGER trig_kaup_aktiivne_uus_seisund ON public.kaup;
 DROP TRIGGER trig_kaup_truncate ON public.kaup;
@@ -48,6 +50,7 @@ DROP FUNCTION public.f_trig_kaup_reg_andmed();
 DROP FUNCTION public.f_trig_viimase_muutm_aeg();
 DROP FUNCTION public.f_trig_kaup_aktiivne_seisund();
 DROP FUNCTION public.f_trig_keela_truncate();
+DROP FUNCTION public.f_trig_isikukood();
 
 -- Vormifunktsioonid eemaldatakse enne nende kutsutavaid rutiine.
 DROP FUNCTION public.f_registreeri_nutitelefon_vormist(character varying,character varying,numeric,text,

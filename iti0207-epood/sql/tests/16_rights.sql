@@ -4,8 +4,8 @@ DECLARE
     v_funktsioon record;
 BEGIN
     IF (SELECT count(*) FROM pg_proc AS p INNER JOIN pg_namespace AS n ON n.oid=p.pronamespace
-        WHERE n.nspname='public')<>24 THEN
-        RAISE EXCEPTION 'Kontroll eeldab kümmet lepingulist funktsiooni ja üht abifunktsiooni ning kümmet trigerifunktsiooni, kaht vormifunktsiooni ja tuvastamisfunktsiooni';
+        WHERE n.nspname='public')<>25 THEN
+        RAISE EXCEPTION 'Kontroll eeldab kümmet lepingulist funktsiooni ja üht abifunktsiooni ning ühtteist trigerifunktsiooni, kaht vormifunktsiooni ja tuvastamisfunktsiooni';
     END IF;
     IF has_language_privilege('epood_rakendus','plpgsql','USAGE') THEN
         RAISE EXCEPTION 'Rakendus ei vaja plpgsql kasutusõigust';

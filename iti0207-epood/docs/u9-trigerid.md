@@ -8,7 +8,7 @@ veel kontrollimata.
 ## Trigerid ja nende ülesanded
 
 Loomise laused ning funktsioonide ja trigerite kommentaarid on failis
-[08_trigerid.sql](../sql/08_trigerid.sql). Kokku on 20 trigerit ja 10
+[08_trigerid.sql](../sql/08_trigerid.sql). Kokku on 22 trigerit ja 11
 PL/pgSQL-keelset trigerifunktsiooni. Samaväärsed trigerid eri tabelites kasutavad
 ühist funktsiooni; hindamisel ei käsitle ma neid eri ärireeglitena.
 
@@ -33,6 +33,8 @@ on lausetaseme trigerid. Funktsioonid täidetakse looja õigustes, otsinguteega
 | `trig_kaup_reg_andmed` | `kaup`, registreerimisandmete UPDATE | Registreerija ja registreerimisaeg ei tohi muutuda |
 | `trig_kaup_viimase_muutm_aeg` | `kaup`, UPDATE | Määrab viimase muutmise aja |
 | `trig_isik_viimase_muutm_aeg` | `isik`, UPDATE | Määrab viimase muutmise aja ainult rea tegelikul muutumisel |
+| `trig_isik_est` | `isik`, INSERT või `isikukood`/`riik_id` UPDATE | Eesti isikukoodis peab olema täpselt 11 numbrit |
+| `trig_riik_est` | `riik`, `kood` UPDATE | Riigi muutmisel Eestiks peavad selle isikute isikukoodid olema 11 numbrit |
 | `trig_kaup_aktiivne_algseisund` | `kaup`, INSERT | Algseisundiliik peab olema aktiivne |
 | `trig_kaup_aktiivne_uus_seisund` | `kaup`, seisundiveeru UPDATE | Tegelikult valitav uus seisundiliik peab olema aktiivne |
 | `trig_kaup_truncate` | `kaup`, TRUNCATE | Keelab tabeli tühjendamise |

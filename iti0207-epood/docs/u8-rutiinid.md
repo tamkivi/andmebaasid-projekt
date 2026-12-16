@@ -150,7 +150,7 @@ polnud orvuks jäänud ridu. Lukuootust kontrolliti `pg_stat_activity` kaudu.
 
 [19_drop_objects.sql](../sql/19_drop_objects.sql) sisaldab kümne lepingulise funktsiooni
 ja ühise abifunktsiooni kustutamist koos parameetrite tüüpidega.
-Enne neid eemaldatakse 20 trigerit ja 10 trigerifunktsiooni. Lepingulised funktsioonid
+Enne neid eemaldatakse 22 trigerit ja 11 trigerifunktsiooni. Lepingulised funktsioonid
 kustutatakse enne ühist abifunktsiooni, vaateid, tabeleid ja domeeni. Trigerid
 eemaldatakse enne nende funktsioone. Täielik paigaldus, testid, eemaldamine,
 null projektiobjekti kontroll ning uuesti ehitamine läbisid kohaliku kontrolli.

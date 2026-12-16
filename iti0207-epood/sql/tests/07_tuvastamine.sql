@@ -197,15 +197,15 @@ ROLLBACK TO meili_unikaalsus;
 -- Uue konto avatekstiline näidisparool ja enne uuendust salvestatud räsid.
 CREATE TEMP TABLE senised_rasid ON COMMIT DROP AS SELECT isik_id,parool FROM kasutajakonto;
 INSERT INTO isik(isikukood,e_meil,riik_id,isiku_seisundi_liik_id,synni_kp,eesnimi)
-SELECT 'U10MIG','u10-migratsioon@example.invalid',r.riik_id,s.isiku_seisundi_liik_id,DATE '2000-01-01','Näidis'
+SELECT '50001010001','u10-migratsioon@example.invalid',r.riik_id,s.isiku_seisundi_liik_id,DATE '2000-01-01','Näidis'
 FROM riik AS r CROSS JOIN isiku_seisundi_liik AS s WHERE r.kood='EST' AND s.kood='EL';
 INSERT INTO kasutajakonto(isik_id,parool)
-SELECT isik_id,'naidis-parool-1' FROM isik WHERE isikukood='U10MIG';
+SELECT isik_id,'naidis-parool-1' FROM isik WHERE isikukood='50001010001';
 \ir ../migrations/10_paroolide_rasimine.sql
 DO $esimene$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM kasutajakonto AS k JOIN isik USING (isik_id)
-        WHERE isikukood='U10MIG' AND k.parool ~ '^\$2a\$12\$[./A-Za-z0-9]{53}$'
+        WHERE isikukood='50001010001' AND k.parool ~ '^\$2a\$12\$[./A-Za-z0-9]{53}$'
             AND k.parool=laiendused.crypt('naidis-parool-1',k.parool))
         OR EXISTS (SELECT 1 FROM senised_rasid AS s JOIN kasutajakonto AS k USING (isik_id)
             WHERE s.parool IS DISTINCT FROM k.parool) THEN
@@ -225,11 +225,11 @@ END;
 $teine$;
 INSERT INTO tootaja(isik_id,tootaja_seisundi_liik_id)
 SELECT i.isik_id,s.tootaja_seisundi_liik_id FROM isik AS i CROSS JOIN tootaja_seisundi_liik AS s
-WHERE i.isikukood='U10MIG' AND s.kood='TO';
+WHERE i.isikukood='50001010001' AND s.kood='TO';
 INSERT INTO tootaja_rolli_omamine(tootaja_id,tootaja_roll_id,alguse_aeg)
 SELECT t.tootaja_id,r.tootaja_roll_id,date_trunc('second',CURRENT_TIMESTAMP)
 FROM tootaja AS t JOIN isik USING (isik_id) CROSS JOIN tootaja_roll AS r
-WHERE isikukood='U10MIG' AND r.kood='KAUBAHALDUR';
+WHERE isikukood='50001010001' AND r.kood='KAUBAHALDUR';
 DO $parast_migratsiooni$
 BEGIN
     IF public.f_on_kaubahaldur(p_kasutajanimi => 'u10-migratsioon@example.invalid',p_parool => 'naidis-parool-1') IS DISTINCT FROM TRUE THEN

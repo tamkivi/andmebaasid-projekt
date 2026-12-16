@@ -6,9 +6,9 @@ DO $kataloog$
 DECLARE v record;
 BEGIN
     IF (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal
-        AND tgrelid IN ('kaup'::regclass,'isik'::regclass,'nutitelefon'::regclass,
-            'kauba_variant'::regclass,'kauba_kategooria_omamine'::regclass))<>20 THEN
-        RAISE EXCEPTION 'Oodati 20 trigerit';
+        AND tgrelid IN ('kaup'::regclass,'riik'::regclass,'isik'::regclass,'nutitelefon'::regclass,
+            'kauba_variant'::regclass,'kauba_kategooria_omamine'::regclass))<>22 THEN
+        RAISE EXCEPTION 'Oodati 22 trigerit';
     END IF;
     IF EXISTS(SELECT 1 FROM (VALUES
             ('trig_kaup_algseisund','kaup',7),
@@ -25,6 +25,7 @@ BEGIN
             ('trig_kaup_reg_andmed','kaup',19),
             ('trig_kaup_viimase_muutm_aeg','kaup',19),
             ('trig_isik_viimase_muutm_aeg','isik',19),
+            ('trig_isik_est','isik',23),('trig_riik_est','riik',19),
             ('trig_kaup_aktiivne_algseisund','kaup',7),
             ('trig_kaup_aktiivne_uus_seisund','kaup',19),
             ('trig_kaup_truncate','kaup',34),
@@ -49,7 +50,7 @@ BEGIN
         WHERE p.pronamespace='public'::regnamespace AND p.prorettype='trigger'::regtype
             AND l.lanname='plpgsql' AND p.prosecdef AND p.provolatile='v'
             AND p.proconfig @> ARRAY['search_path=public, pg_temp']
-            AND obj_description(p.oid,'pg_proc') IS NOT NULL)<>10 THEN
+            AND obj_description(p.oid,'pg_proc') IS NOT NULL)<>11 THEN
         RAISE EXCEPTION 'Trigerifunktsioonide keel, õigused, otsingutee või kommentaar puudub';
     END IF;
 END;

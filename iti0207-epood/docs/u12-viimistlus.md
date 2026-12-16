@@ -24,7 +24,7 @@ vormifunktsioonile. Rakendusel on käivitusõigus ka nende alusfunktsioonidele.
 | `v_kaubad`, `v_kaupade_detailid`, `v_kaupade_kategooriate_loendid`, `v_kategooriate_valikud`, `v_kaupade_kategooriate_pingeread`, `v_kaupade_json` | SELECT eemaldatud | Ükski Ü11 leht neid otse ei kasuta. |
 | `f_on_kaubahaldur`, kaks `_vormist` funktsiooni, `f_registreeri_nutitelefon`, `f_muuda_kaup`, `f_aktiveeri_kaup`, `f_muuda_kaup_mitteaktiivseks`, `f_unusta_kaup` ning neli kategooria- ja variandifunktsiooni | EXECUTE säilib | Tuvastamine ja halduri üheksa andmemuudatust. |
 | `f_lopeta_kaup` | EXECUTE eemaldatud | Kauba lõpetab juhataja. |
-| `f_leia_tootaja`, kümme trigerifunktsiooni | Otsekutse keelatud | Sisemised abifunktsioonid ja automaatsed trigerid. |
+| `f_leia_tootaja`, üksteist trigerifunktsiooni | Otsekutse keelatud | Sisemised abifunktsioonid ja automaatsed trigerid. |
 | `valine`, `laiendused`, välised tabelid ja välisserver | Juurdepääs keelatud | Laadimine ja laienduste otsekutsed pole rakenduse tegevused. |
 | Keel `plpgsql` ja laienduste funktsioonid | PUBLIC-i vaikeõigused eemaldatud | Rakendus ei loo plokke ega kutsu laiendusi otse. |
 
